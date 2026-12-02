@@ -68,7 +68,12 @@ export default defineConfig(
 
   // The CLI and hook scripts write to stdout on purpose.
   {
-    files: ['packages/cli/src/**/*.ts', 'hooks/**/*.ts', 'scripts/**/*.ts'],
+    files: [
+      'packages/cli/src/**/*.ts',
+      'packages/*/src/bin.ts',
+      'hooks/**/*.ts',
+      'scripts/**/*.ts',
+    ],
     rules: { 'no-console': 'off' },
   },
 

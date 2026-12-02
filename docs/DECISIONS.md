@@ -90,30 +90,33 @@ The owner's updated `PROJECT_BRIEF.md` did not arrive with the Phase 1 request, 
 
 ## Tool verification log
 
-| Tool                                                                                   | Phase | Status         | Notes                                                                      |
-| -------------------------------------------------------------------------------------- | ----- | -------------- | -------------------------------------------------------------------------- |
-| `@anthropic-ai/claude-agent-sdk`                                                       | 0     | Verified       | Renamed from Claude Code SDK; API-key auth only for third-party products   |
-| Claude Code plugins                                                                    | 1     | Verified       | `claude plugin validate .` passes (warning: no icon, deferred to Phase 10) |
-| Node.js 26 LTS                                                                         | 0     | Verified       | LTS since 2026-10; Node 27+ moves to yearly releases                       |
-| pnpm 10.28, Turborepo 2.11, tsup 9.0                                                   | 1     | Verified       |                                                                            |
-| TypeScript 6.0.3                                                                       | 1     | Verified       | See D-009                                                                  |
-| ESLint 9.39.5 + typescript-eslint 8.74 + sonarjs 4.2.3                                 | 1     | Verified       | See D-008 (ESLint 9 is end-of-life)                                        |
-| Vitest 5.1, Vite 8.4, React 19.3, TanStack Router 1.170, Tailwind 4.3                  | 1     | Verified       |                                                                            |
-| husky 9, lint-staged 17, Changesets 3.1                                                | 1     | Verified       |                                                                            |
-| GitHub Actions: checkout v7, setup-node v7, pnpm/action-setup v6                       | 1     | Verified       | Latest major tags on 2026-12-02                                            |
-| `@playwright/mcp`                                                                      | 0     | Verified       | `npx @playwright/mcp@latest`                                               |
-| `chrome-devtools-mcp`                                                                  | 0     | Verified       | `npx -y chrome-devtools-mcp@latest`                                        |
-| `markitdown-mcp` (Microsoft)                                                           | 0     | Verified       | `uvx markitdown-mcp`                                                       |
-| `create-vite` 9.4 (`--template react-ts`)                                              | 2     | Verified       | Now defaults to oxlint + TS 7; the pack uses its own template (D-029)      |
-| Express 5.3, Zod 4.6, helmet 8.3, pino 10.4, pino-http 11, supertest 7.3, tsx 4.23     | 2     | Verified       | express pack scaffold green                                                |
-| TanStack Query 5.108, MSW 3.0, orval 8.51, @faker-js/faker 10.6, Testing Library 16.3  | 2     | Verified       | react-vite pack scaffold and orval generation green                        |
-| dependency-cruiser 18.9, jscpd 5.4, @axe-core/playwright 4.14, @playwright/test 1.65   | 2     | Verified (npm) | Used from Phase 6                                                          |
-| Claude Code CLI 2.1.334: `-p`, `--plugin-dir`, `--max-budget-usd`, `--output-format`   | 2     | Verified       | live-e2e workflow                                                          |
-| actions/upload-artifact v7                                                             | 2     | Verified       |                                                                            |
-| XState 5.33, Zod 4.6, semver 7.8, simple-git 4.1, yaml 2.9                             | 3     | Verified       | `@sprintforge/core`                                                        |
-| Figma, shadcn, Context7, SonarQube, Jira, Linear, GitHub, Postgres, Slack, Notion MCPs | —     | Pending        | Verify in the phase that first needs each                                  |
-| `fastify-type-provider-zod` with Zod 4                                                 | —     | Pending        | Phase 8                                                                    |
-| oasdiff, Schemathesis, Pact, Stryker, Lighthouse CI, axe-core                          | —     | Pending        | Phase 6                                                                    |
+| Tool                                                                                                                                                                        | Phase | Status              | Notes                                                                      |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ------------------- | -------------------------------------------------------------------------- |
+| `@anthropic-ai/claude-agent-sdk`                                                                                                                                            | 0     | Verified            | Renamed from Claude Code SDK; API-key auth only for third-party products   |
+| Claude Code plugins                                                                                                                                                         | 1     | Verified            | `claude plugin validate .` passes (warning: no icon, deferred to Phase 10) |
+| Node.js 26 LTS                                                                                                                                                              | 0     | Verified            | LTS since 2026-10; Node 27+ moves to yearly releases                       |
+| pnpm 10.28, Turborepo 2.11, tsup 9.0                                                                                                                                        | 1     | Verified            |                                                                            |
+| TypeScript 6.0.3                                                                                                                                                            | 1     | Verified            | See D-009                                                                  |
+| ESLint 9.39.5 + typescript-eslint 8.74 + sonarjs 4.2.3                                                                                                                      | 1     | Verified            | See D-008 (ESLint 9 is end-of-life)                                        |
+| Vitest 5.1, Vite 8.4, React 19.3, TanStack Router 1.170, Tailwind 4.3                                                                                                       | 1     | Verified            |                                                                            |
+| husky 9, lint-staged 17, Changesets 3.1                                                                                                                                     | 1     | Verified            |                                                                            |
+| GitHub Actions: checkout v7, setup-node v7, pnpm/action-setup v6                                                                                                            | 1     | Verified            | Latest major tags on 2026-12-02                                            |
+| `@playwright/mcp`                                                                                                                                                           | 0     | Verified            | `npx @playwright/mcp@latest`                                               |
+| `chrome-devtools-mcp`                                                                                                                                                       | 0     | Verified            | `npx -y chrome-devtools-mcp@latest`                                        |
+| `markitdown-mcp` (Microsoft)                                                                                                                                                | 0     | Verified            | `uvx markitdown-mcp`                                                       |
+| `create-vite` 9.4 (`--template react-ts`)                                                                                                                                   | 2     | Verified            | Now defaults to oxlint + TS 7; the pack uses its own template (D-029)      |
+| Express 5.3, Zod 4.6, helmet 8.3, pino 10.4, pino-http 11, supertest 7.3, tsx 4.23                                                                                          | 2     | Verified            | express pack scaffold green                                                |
+| TanStack Query 5.108, MSW 3.0, orval 8.51, @faker-js/faker 10.6, Testing Library 16.3                                                                                       | 2     | Verified            | react-vite pack scaffold and orval generation green                        |
+| dependency-cruiser 18.9, jscpd 5.4, @axe-core/playwright 4.14, @playwright/test 1.65                                                                                        | 2     | Verified (npm)      | Used from Phase 6                                                          |
+| Claude Code CLI 2.1.334: `-p`, `--plugin-dir`, `--max-budget-usd`, `--output-format`                                                                                        | 2     | Verified            | live-e2e workflow                                                          |
+| actions/upload-artifact v7                                                                                                                                                  | 2     | Verified            |                                                                            |
+| XState 5.33, Zod 4.6, semver 7.8, simple-git 4.1, yaml 2.9                                                                                                                  | 3     | Verified            | `@sprintforge/core`                                                        |
+| unpdf 2.2, mammoth 1.13, turndown 7.2, @joplin/turndown-plugin-gfm 1.0.71, jszip 3.10, fast-xml-parser 5.12, papaparse 5.7, tesseract.js 7.0 (+ @tesseract.js-data/eng 1.0) | 4     | Verified            | `@sprintforge/parsers`; all examples convert                               |
+| SheetJS `xlsx` (npm)                                                                                                                                                        | 4     | Rejected            | Stale 0.18.5 on npm with CVEs; CDN not reachable (D-037)                   |
+| MarkItDown CLI                                                                                                                                                              | 4     | Verified (optional) | Installed in the dev workspace; used when `preferMarkItDown`               |
+| Figma, shadcn, Context7, SonarQube, Jira, Linear, GitHub, Postgres, Slack, Notion MCPs                                                                                      | —     | Pending             | Verify in the phase that first needs each                                  |
+| `fastify-type-provider-zod` with Zod 4                                                                                                                                      | —     | Pending             | Phase 8                                                                    |
+| oasdiff, Schemathesis, Pact, Stryker, Lighthouse CI, axe-core                                                                                                               | —     | Pending             | Phase 6                                                                    |
 
 ## Phase 2: agents, commands, templates, skills (2026-12-03)
 
@@ -180,3 +183,28 @@ The brief's own example uses `EPIC-03`, so IDs accept two or more digits (`EPIC-
 
 **D-036 Ordering ties** (build)
 `planOrder` is a topological sort. Among tickets that become ready at the same time, it orders by priority (P0 first), then by how many tickets each one unblocks, then by ID, so plans are deterministic.
+
+## Phase 4: requirement parsing (2026-12-03)
+
+**D-037 Parser toolchain** (build; verified)
+
+| Format         | Converter                 | Notes                                                                                                                                                                                                                              |
+| -------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PDF            | unpdf                     | One `## Page N` section per page, so extracts can cite pages. Empty pages are flagged "read with vision".                                                                                                                          |
+| DOCX           | mammoth → HTML → turndown | With the maintained `@joplin/turndown-plugin-gfm` for tables. Word Title and Subtitle styles map to headings.                                                                                                                      |
+| XLSX           | jszip + fast-xml-parser   | One table per sheet, shared strings and inline strings supported. **Not SheetJS:** npm `xlsx` is stuck at 0.18.5, which has known CVEs, and its current releases are only on cdn.sheetjs.com, which this environment cannot reach. |
+| PPTX           | jszip + fast-xml-parser   | One heading per slide (its title), with the slide text as bullets.                                                                                                                                                                 |
+| CSV            | papaparse                 |                                                                                                                                                                                                                                    |
+| HTML           | turndown                  |                                                                                                                                                                                                                                    |
+| Images         | tesseract.js 7            | English language data from npm (`@tesseract.js-data/eng`), so OCR works offline (the default CDN is blocked here). OCR output always carries a "check with vision" warning.                                                        |
+| Markdown, text | Passed through            |                                                                                                                                                                                                                                    |
+
+MarkItDown is optional (`preferMarkItDown`). It uses the `markitdown` CLI when installed and falls back otherwise.
+
+**D-038 How parsing is wired in** (build)
+`prepareSources()` and the `sprintforge-parse` bin write `.forge/docs/source/<name>.md` plus `manifest.json`. The document-analyst uses that manifest when it exists, so the CLI and Orchestrator runtime (Phase 5) convert documents before starting the agent. Inside Claude Code without the CLI, the agent's earlier fallbacks still apply (MarkItDown MCP, Read for PDFs and images, mammoth).
+
+**D-039 Phase 4 checks** (build)
+
+- **Deterministic:** golden-content tests convert every example (PDF, DOCX, XLSX, PPTX, PNG and Markdown).
+- **Live, gated on the secret:** the `document-analyst` job in `live-e2e.yml` runs the agent on each example. `scripts/live/check-extract.ts` then checks the extract and the gap report. It requires a minimum requirement count, valid IDs and sources, and that the gaps planted in each source are found.

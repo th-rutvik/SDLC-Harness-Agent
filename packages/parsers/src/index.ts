@@ -1,7 +1,10 @@
 /**
- * @sprintforge/parsers
- *
- * Placeholder entry point. Implementation lands in build-plan Phase 4
- * (see PROJECT_BRIEF.md §21).
+ * @sprintforge/parsers — requirement documents (PDF, DOCX, XLSX, CSV, PPTX,
+ * images, HTML, Markdown) → Markdown for the document-analyst (build-plan Phase 4).
  */
 export const packageName = '@sprintforge/parsers';
+
+export { markdownTable, tidy } from './markdown.js';
+export { kindOf, parseDocument, SUPPORTED_EXTENSIONS, tryMarkItDown } from './parse.js';
+export { outputName, prepareSources, SOURCE_DIR, type SourceManifestEntry } from './prepare.js';
+export type { DocumentKind, ParsedDocument, ParseOptions } from './types.js';

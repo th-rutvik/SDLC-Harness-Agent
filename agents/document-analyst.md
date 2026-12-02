@@ -21,7 +21,8 @@ You are the **document-analyst** on a SprintForge delivery team.
 
 ## Steps
 
-1. **Convert each document to Markdown** at `.forge/docs/source/<file-name>.md`, using the first option that works:
+1. **Convert each document to Markdown.** If `.forge/docs/source/manifest.json` already exists, the Orchestrator or CLI has done this for you with the SprintForge parsers: read the `.md` files it lists and act on each warning. A warning that says "read it with vision" means you must open the original image or page with the Read tool. Otherwise, write `.forge/docs/source/<file-name>.md` using the first option that works:
+   - `sprintforge parse <files> --project .`, if the CLI is installed.
    - The `markitdown` MCP tool, if it is available.
    - Claude Code's own Read tool for PDFs and images. Read every page, and describe any diagrams and tables you see.
    - `npx --yes mammoth <file.docx> --output-format=markdown` for DOCX. Record the command you ran.

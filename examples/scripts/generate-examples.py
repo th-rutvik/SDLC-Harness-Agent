@@ -100,10 +100,76 @@ def write_docx(blocks: list[tuple[str, object]], out: Path) -> None:
     doc.save(str(out))
 
 
+EVENT_ROWS = [
+    ["ID", "Requirement", "Priority", "Notes"],
+    ["R1", "Visitors can browse upcoming events by date and city", "Must", ""],
+    ["R2", "Visitors can book up to 6 seats per event", "Must", "Seat limit per order"],
+    ["R3", "Organisers can create events with capacity and price", "Must", ""],
+    ["R4", "Booking confirmation email with a QR code", "Should", "Provider not chosen"],
+    ["R5", "Waiting list when an event is full", "Could", ""],
+]
+
+SLIDES = [
+    ("Lanternfield Events: booking site kickoff", ["Fictional SprintForge example", "Kickoff, March"]),
+    ("Why", ["Bookings are taken by phone today", "Organisers re-type seat counts into a spreadsheet"]),
+    ("Must have", ["Browse events by date and city", "Book up to 6 seats", "Organiser dashboard with seats left"]),
+    ("Constraints", ["Launch in 10 weeks", "Payments through the existing card provider"]),
+]
+
+OCR_LINES = ["Whiteboard note - fictional", "Checkout must show seats left", "Refunds within 14 days"]
+
+
+def write_xlsx(out: Path) -> None:
+    from openpyxl import Workbook
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Requirements"
+    for row in EVENT_ROWS:
+        ws.append(row)
+    risks = wb.create_sheet("Risks")
+    risks.append(["Risk", "Mitigation"])
+    risks.append(["Double booking under load", "Seat holds with expiry"])
+    wb.properties.creator = "SprintForge examples"
+    wb.save(str(out))
+
+
+def write_pptx(out: Path) -> None:
+    from pptx import Presentation
+
+    deck = Presentation()
+    for title, bullets in SLIDES:
+        slide = deck.slides.add_slide(deck.slide_layouts[1])
+        slide.shapes.title.text = title
+        body = slide.placeholders[1].text_frame
+        body.text = bullets[0]
+        for bullet in bullets[1:]:
+            body.add_paragraph().text = bullet
+    deck.core_properties.author = "SprintForge examples"
+    deck.save(str(out))
+
+
+def write_scan_png(out: Path) -> None:
+    from PIL import Image, ImageDraw, ImageFont
+
+    image = Image.new("L", (1400, 360), color=255)
+    draw = ImageDraw.Draw(image)
+    try:
+        font = ImageFont.truetype("DejaVuSans.ttf", 44)
+    except OSError:
+        font = ImageFont.load_default(size=44)
+    for i, line in enumerate(OCR_LINES):
+        draw.text((40, 40 + i * 100), line, fill=0, font=font)
+    image.save(str(out), optimize=True)
+
+
 def main() -> int:
     write_pdf(parse((SOURCES / "online-store-prd.md").read_text()), EXAMPLES / "online-store-prd.pdf")
     write_docx(parse((SOURCES / "admin-dashboard-brief.md").read_text()), EXAMPLES / "admin-dashboard-brief.docx")
-    print("generated: online-store-prd.pdf, admin-dashboard-brief.docx")
+    write_xlsx(EXAMPLES / "event-booking-requirements.xlsx")
+    write_pptx(EXAMPLES / "event-booking-kickoff.pptx")
+    write_scan_png(EXAMPLES / "whiteboard-note.png")
+    print("generated: pdf, docx, xlsx, pptx, png")
     return 0
 
 

@@ -14,6 +14,68 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  document-analyst:
+    name: document-analyst (${{ matrix.example }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        example:
+          - online-store-prd.pdf
+          - admin-dashboard-brief.docx
+          - event-booking-requirements.xlsx
+          - event-booking-kickoff.pptx
+          - team-wiki-brief.md
+          - whiteboard-note.png
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      MAX_BUDGET_USD: '3'
+    steps:
+      - name: Check for API key
+        id: key
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::notice::ANTHROPIC_API_KEY secret not set; live E2E skipped."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v7
+        if: steps.key.outputs.present == 'true'
+      - uses: pnpm/action-setup@v6
+        if: steps.key.outputs.present == 'true'
+      - uses: actions/setup-node@v7
+        if: steps.key.outputs.present == 'true'
+        with:
+          node-version: 26
+          cache: pnpm
+      - name: Install and build parsers
+        if: steps.key.outputs.present == 'true'
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter @sprintforge/parsers build
+          npm install -g @anthropic-ai/claude-code@2.1.334
+      - name: Convert the example, then run the document-analyst
+        if: steps.key.outputs.present == 'true'
+        run: |
+          PROJECT="$RUNNER_TEMP/project"
+          mkdir -p "$PROJECT" && cd "$PROJECT" && git init -q
+          node "$GITHUB_WORKSPACE/packages/parsers/dist/bin.js" "$GITHUB_WORKSPACE/examples/${{ matrix.example }}" --project "$PROJECT"
+          PROMPT="Use the forge:document-analyst agent. The converted source is in .forge/docs/source/ (see manifest.json); the original is $GITHUB_WORKSPACE/examples/${{ matrix.example }}. Write .forge/docs/REQUIREMENTS_EXTRACT.json and .forge/docs/GAP_REPORT.md. Headless run: do not ask questions."
+          claude -p "$PROMPT" --plugin-dir "$GITHUB_WORKSPACE" --dangerously-skip-permissions \
+            --max-budget-usd "$MAX_BUDGET_USD" --output-format json > "$RUNNER_TEMP/claude-output.json"
+      - name: Check extract and gap report
+        if: steps.key.outputs.present == 'true'
+        run: node scripts/live/check-extract.ts "$RUNNER_TEMP/project" "${{ matrix.example }}"
+      - name: Upload .forge for review
+        if: always() && steps.key.outputs.present == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: document-analyst-${{ matrix.example }}
+          path: ${{ runner.temp }}/project/.forge
+          if-no-files-found: warn
+
   forge-start:
     name: /forge:start (${{ matrix.path }})
     runs-on: ubuntu-latest
