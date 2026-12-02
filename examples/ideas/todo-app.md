@@ -1,0 +1,1 @@
+A simple to-do app for small households: family members share lists (groceries, chores), can assign a task to someone, set a due date, and tick things off from their phone. I want it to feel faster than a group chat.

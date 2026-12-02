@@ -25,6 +25,8 @@ export default defineConfig(
     '**/node_modules/**',
     '**/*.gen.ts',
     'tests/fixtures/**',
+    // Stack-pack templates are linted inside the projects they scaffold, with their own deps.
+    'stack-packs/**',
   ]),
 
   js.configs.recommended,
@@ -66,7 +68,7 @@ export default defineConfig(
 
   // The CLI and hook scripts write to stdout on purpose.
   {
-    files: ['packages/cli/src/**/*.ts', 'hooks/**/*.ts'],
+    files: ['packages/cli/src/**/*.ts', 'hooks/**/*.ts', 'scripts/**/*.ts'],
     rules: { 'no-console': 'off' },
   },
 

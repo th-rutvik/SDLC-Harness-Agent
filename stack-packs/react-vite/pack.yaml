@@ -1,0 +1,32 @@
+name: react-vite
+displayName: React 19 + Vite SPA (TypeScript)
+layer: frontend
+language: typescript
+versions:
+  node: '>=24'
+  react: '^19.3.1'
+  vite: '^8.4.1'
+  typescript: '~6.0.3' # create-vite now defaults to TS 7 + oxlint; the pack uses TS 6 + ESLint/sonarjs (§16, D-009)
+  tanstackQuery: '^5.108.4'
+compatiblePacks: [express, nestjs]
+apiClient: orval # typed TanStack Query hooks + MSW mocks from the OpenAPI contract
+requiredTools:
+  - name: pnpm
+    check: pnpm --version
+  - name: playwright
+    check: pnpm exec playwright --version
+    optional: true
+    why: E2E tests and demo recordings (QA)
+scaffold:
+  script: scaffold/scaffold.sh
+  template: scaffold/template
+  target: apps/web
+config:
+  - config/eslint.config.js
+  - config/.dependency-cruiser.cjs
+  - config/orval.config.ts
+skills:
+  - skills/react-vite-patterns
+  - skills/react-testing
+reviewRules: review-rules.md
+codingStandards: CODING_STANDARDS.partial.md

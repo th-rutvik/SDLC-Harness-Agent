@@ -2,7 +2,34 @@
 
 A multi-agent Agile delivery harness for Claude. You describe what you want to build, and an Orchestrator runs specialist agents the way a real team works: intake, PRD, architecture, backlog, sprints with review and QA, demo and release. Every artifact is versioned.
 
-> **Status: Phase 1 of 10 (harness skeleton).** The monorepo, tooling, plugin manifest and guardrail hooks are in place. Agents and `/forge:*` commands arrive in Phase 2. See `PROJECT_BRIEF.md` §21 for the build plan and `docs/DECISIONS.md` for decisions made so far.
+> **Status: Phase 2 of 10.** The Claude Code plugin works: 16 specialist agents, 17 `/forge:*` commands, 33 skills, templates, and the `react-vite` and `express` stack packs. The core library, CLI, sprint engine and dashboard arrive in later phases. See `PROJECT_BRIEF.md` §21 for the build plan and `docs/DECISIONS.md` for decisions made so far.
+
+## Use it in Claude Code
+
+```sh
+mkdir my-project && cd my-project
+claude --plugin-dir /path/to/sprintforge
+```
+
+Then, inside Claude Code:
+
+```text
+/forge:start --doc /path/to/sprintforge/examples/online-store-prd.pdf     # path A: you have a requirement doc
+/forge:start --idea "A shared to-do app for households"                    # path B: you only have an idea
+/forge:status
+/forge:resume
+```
+
+`/forge:start` runs intake, then document analysis (path A) or a discovery interview (path B), and stops at gate G1 with a versioned `.forge/docs/PRD.md`. Add `--mode autopilot --yes` to run without questions; every assumption is logged in `.forge/ASSUMPTIONS.md`.
+
+| Folder         | Contents                                                                                                                                                          |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `agents/`      | 16 specialists. Least-privilege tools; none can start other agents; reviewers and security are read-only                                                          |
+| `commands/`    | `/forge:start`, `status`, `resume`, `plan`, `sprint`, `review`, `qa`, `demo`, `change`, `history`, `diff`, `rollback`, `hotfix`, `trace`, `mode`, `mcp`, `budget` |
+| `skills/`      | `forge-workflow` (the Orchestrator's rules), the result contract, gate summaries, and the process, design and quality skills                                      |
+| `templates/`   | PRD, HLD, ADR, ticket, CR, sprint plan, demo, retro, QA report, PR review, release notes, intake, config                                                          |
+| `stack-packs/` | `react-vite` and `express`: scaffold, config, skills, review rules, coding standards                                                                              |
+| `examples/`    | Synthetic requirement docs (PDF, DOCX, MD) and idea prompts                                                                                                       |
 
 ## Requirements
 
@@ -10,7 +37,7 @@ A multi-agent Agile delivery harness for Claude. You describe what you want to b
 - pnpm 10 (`corepack enable`)
 - For the CLI, server and dashboard (later phases): an Anthropic API key in `ANTHROPIC_API_KEY`, or Amazon Bedrock or Google Vertex AI. A claude.ai login is not supported for these.
 
-## Try Phase 1
+## Develop the harness
 
 ```sh
 pnpm install
