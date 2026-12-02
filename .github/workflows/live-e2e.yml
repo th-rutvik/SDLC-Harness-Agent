@@ -120,6 +120,50 @@ jobs:
           path: ${{ runner.temp }}/project/.forge
           if-no-files-found: warn
 
+  two-sprints:
+    name: sample app completes 2 sprints (Phase 6)
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - name: Check for API key
+        id: key
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::notice::ANTHROPIC_API_KEY secret not set; live E2E skipped."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v7
+        if: steps.key.outputs.present == 'true'
+      - uses: pnpm/action-setup@v6
+        if: steps.key.outputs.present == 'true'
+      - uses: actions/setup-node@v7
+        if: steps.key.outputs.present == 'true'
+        with:
+          node-version: 26
+          cache: pnpm
+      - name: Build the CLI
+        if: steps.key.outputs.present == 'true'
+        run: pnpm install --frozen-lockfile && pnpm build
+      - name: Phase 6 done-when — a React + Express + PostgreSQL monorepo runs 2 sprints
+        if: steps.key.outputs.present == 'true'
+        run: |
+          PROJECT="$RUNNER_TEMP/project" && mkdir -p "$PROJECT"
+          IDEA="A small online store: product list, cart and checkout. Stack: React + Vite frontend, Express API, PostgreSQL, pnpm monorepo. Keep the MVP to 2 sprints after Sprint 0."
+          node packages/cli/dist/bin.js --project "$PROJECT" start --idea "$IDEA" --mode autopilot --budget 40 --yes | tee "$RUNNER_TEMP/out.txt" || true
+          git -C "$PROJECT" tag --list 'sprint-*-end' | tee "$RUNNER_TEMP/tags.txt"
+          test "$(wc -l < "$RUNNER_TEMP/tags.txt")" -ge 2
+      - name: Upload .forge for review
+        if: always() && steps.key.outputs.present == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: two-sprints
+          path: ${{ runner.temp }}/project/.forge
+          if-no-files-found: warn
+
   forge-start:
     name: /forge:start (${{ matrix.path }})
     runs-on: ubuntu-latest

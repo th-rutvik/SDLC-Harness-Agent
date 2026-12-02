@@ -25,7 +25,33 @@ async function assumptionCount(root: string): Promise<number> {
 }
 
 /** A short, file-based gate summary (skills/gate-summary), for the CLI and Slack. */
-export async function gateSummary(project: Project, gate: GateId): Promise<string> {
+async function readOptional(path: string): Promise<string | null> {
+  try {
+    return await readFile(path, 'utf8');
+  } catch {
+    return null;
+  }
+}
+
+/** G5 adds the sprint's quality gates and the demo link. */
+async function sprintReviewLines(project: Project, sprint: number | null): Promise<string[]> {
+  if (sprint === null) return [];
+  const dir = join(forgePaths.sprints, `sprint-${String(sprint)}`);
+  const gates = await readOptional(join(project.root, dir, 'quality-gates.md'));
+  return [
+    '',
+    `Sprint ${String(sprint)} — demo: ${join(dir, 'demo.md')}, QA: ${join(dir, 'qa-report.md')}`,
+    ...(gates
+      ? ['', gates.replace(/^# .*\n+/, '').trimEnd()]
+      : ['', 'Quality gates: not evaluated']),
+  ];
+}
+
+export async function gateSummary(
+  project: Project,
+  gate: GateId,
+  sprint: number | null = null,
+): Promise<string> {
   const artifacts = await project.store.list();
   const assumptions = await assumptionCount(project.root);
   const lines = [
@@ -37,6 +63,7 @@ export async function gateSummary(project: Project, gate: GateId): Promise<strin
       : ['  (none)']),
   ];
   if (gate === 'G4') lines.push('', `Tickets: ${String((await project.tickets.list()).length)}`);
+  if (gate === 'G5') lines.push(...(await sprintReviewLines(project, sprint)));
   if (assumptions > 0)
     lines.push('', `Assumptions to check: ${String(assumptions)} (see ${forgePaths.assumptions})`);
   return lines.join('\n');

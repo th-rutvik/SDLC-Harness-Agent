@@ -52,9 +52,13 @@ export const AgentDataSchemas: Readonly<Record<string, z.ZodType>> = {
   'frontend-developer': z
     .object({ ticket: z.string(), branch: z.string(), devTest: DevTestSchema })
     .loose(),
-  'qa-engineer': z
-    .object({ testsRun: z.number().int(), failed: z.number().int(), openP0P1: z.number().int() })
-    .loose(),
+  'qa-engineer': z.union([
+    z
+      .object({ testsRun: z.number().int(), failed: z.number().int(), openP0P1: z.number().int() })
+      .loose(),
+    // demo-recording mode: the recorded media files.
+    z.object({ media: z.array(z.string()) }).loose(),
+  ]),
   'security-reviewer': z
     .object({ verdict: z.enum(['pass', 'fail']), findings: z.array(z.unknown()) })
     .loose(),

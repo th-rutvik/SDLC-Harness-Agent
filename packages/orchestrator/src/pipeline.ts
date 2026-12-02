@@ -160,7 +160,7 @@ export class Orchestrator {
   private async handleGate(gate: GateId): Promise<RunOutcome | 'again'> {
     const decision = await this.options.interaction.decideGate(
       gate,
-      await gateSummary(this.project, gate),
+      await gateSummary(this.project, gate, this.state.sprint),
     );
     if (decision === 'pause') return { status: 'awaiting_gate', gate };
     if (decision === 'approve') {
