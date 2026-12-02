@@ -289,3 +289,28 @@ Deterministic proof today: `sprint-engine.test.ts` runs 2 sprints end to end wit
 - **DEMO** first has the qa-engineer record the sprint's journeys (`demo-recording` mode: Playwright with video on, saved under `sprint-N/demo/`). The product-manager then writes `demo.md` from that media. The qa-engineer result schema accepts either test results or `{ media }`.
 - **The G5 gate summary** now includes the demo and QA links plus the sprint's quality-gate table, so a person approving the sprint sees the evidence.
 - **Live check:** the `two-sprints` job in `live-e2e.yml` runs the CLI on an online-store idea (React + Express + PostgreSQL monorepo) in autopilot with a $40 cap, and requires at least 2 `sprint-N-end` tags. It is gated on the `ANTHROPIC_API_KEY` secret.
+
+## Phase 7, part 1: change management (2026-12-03)
+
+**D-048 Change-request engine** (build)
+
+- **Core `ChangeStore`:** `.forge/changes/CR-NNN.md` with front matter (status, classification, target sprint, title, artifact bumps). Allowed transitions are proposed → approved | rejected, and approved → done. Rejected CRs stay on file.
+- **Orchestrator `runChangeRequest`, following §13.2:**
+  1. START_CR.
+  2. The change-manager writes the impact analysis.
+  3. Decision: explicit; autopilot approves MINOR and PATCH but **never MAJOR**; otherwise the CR stays proposed until `sprintforge decide`.
+  4. To apply:
+     - The owning agents revise each bumped artifact, with a changelog entry naming the CR.
+     - Tickets whose `builtAgainst` is now older are marked **stale**.
+     - The change-manager creates `CH-*` tickets (`changeRequest: CR-NNN`).
+     - The scrum-master re-plans.
+     - CR_DONE returns to exactly where the run was, through the deep history state.
+- **CLI:** `change "<description>" [--decision now|later|reject]`, `decide CR-NNN <now|later|reject>`, `history` (events, baselines and CRs on one timeline), and `diff <artifact> <v1> <v2>` (from git history).
+
+Proof: the deterministic Phase 7 done-when test runs "add a role-based admin area" mid-project:
+
+- The CR is analyzed and auto-approved as MINOR.
+- The PRD goes 1.0.0 → 1.1.0 through CR-001, and 3 tickets are marked stale.
+- The roadmap is re-planned, and CH-001 is delivered and closed in the next sprint, linked to CR-001 and FR-002.
+
+**D-049 Still to do in Phase 7:** `/forge:rollback` (restore a baseline on a new branch and open a CR) and `/forge:hotfix` (the fast path from the release tag), plus closing a CR as `done` once all its tickets are delivered.

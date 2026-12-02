@@ -23,6 +23,7 @@ import {
 import { prepareSources } from '@sprintforge/parsers';
 import { Command, InvalidArgumentError } from 'commander';
 
+import { addChangeCommands } from './change-commands.js';
 import { modelAccessProblem, resolvePluginDir } from './environment.js';
 import { describeOutcome } from './output.js';
 
@@ -236,5 +237,6 @@ export function createProgram(deps: CliDeps = defaultDeps()): Command {
       }
     });
 
+  addChangeCommands(program, deps, root);
   return program;
 }
