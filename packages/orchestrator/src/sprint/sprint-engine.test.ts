@@ -79,8 +79,46 @@ describe('Phase 6: the sprint engine runs 2 sprints end to end', () => {
       .filter((c) => c.agent === 'backend-developer')
       .map((c) => /Implement (\S+):/.exec(c.prompt)?.[1]);
     expect(builds).toEqual(['DB-001', 'BE-001']);
+    // Project memory and demo media.
+    await access(join(root, '.forge/REUSE_REGISTRY.md'));
+    await access(join(root, '.forge/sprints/sprint-0/demo/checkout.webm'));
+    const demoPrompt =
+      runner.calls.find((c) => c.prompt.includes('(mode: demo-acceptance)'))?.prompt ?? '';
+    expect(demoPrompt).toContain('demo/checkout.webm');
+    expect(runner.calls.filter((c) => c.agent === 'tech-writer')).toHaveLength(2);
     const reviewPrompt = runner.calls.find((c) => c.agent === 'code-reviewer')?.prompt ?? '';
     expect(reviewPrompt).toMatch(/reviews\/DB-001\.diff/);
+  }, 120_000);
+
+  it('supervised G5 shows the sprint quality gates and the demo in the gate summary', async () => {
+    const summaries: Record<string, string> = {};
+    const interaction = {
+      ask: () => Promise.resolve({}),
+      decideGate: (gate: string, summary: string) => {
+        summaries[gate] = summary;
+        return Promise.resolve(gate === 'G5' ? ('pause' as const) : ('approve' as const));
+      },
+      info: () => undefined,
+    };
+    const { intake } = buildIntake({
+      root,
+      idea: 'An online store',
+      mode: 'supervised',
+      aiBudgetUsd: 50,
+      now: now(),
+    });
+    const forge = await Orchestrator.start({
+      root,
+      pluginDir,
+      runner: fakeTeam(),
+      interaction,
+      intake,
+      now,
+      commandRunner: allPass,
+    });
+    expect(await forge.run()).toEqual({ status: 'awaiting_gate', gate: 'G5' });
+    expect(summaries.G5).toContain('Sprint 0 — demo: .forge/sprints/sprint-0/demo.md');
+    expect(summaries.G5).toContain('| Secrets | 0 | ≤ 0 | ✅ pass |');
   }, 120_000);
 
   it('sends changes requested back to BUILD and blocks after the review-loop limit', async () => {

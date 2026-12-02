@@ -63,6 +63,33 @@ export function reviewMeasurements(
   };
 }
 
+/** Records one review verdict on the ticket; returns the number of blocker/major findings. */
+async function applyReview(
+  ctx: SprintContext,
+  ticket: Ticket,
+  result: AgentResult,
+): Promise<number> {
+  const findings = Array.isArray(result.data.findings)
+    ? (result.data.findings as { severity?: string }[])
+    : [];
+  const blocking = findings.filter(
+    (f) => f.severity === 'blocker' || f.severity === 'major',
+  ).length;
+  const approved = result.data.verdict === 'approved' && blocking === 0;
+  ctx.run.reviews[ticket.id] = {
+    verdict: approved ? 'approved' : 'changes_requested',
+    majors: blocking,
+  };
+  const note = approved ? 'review approved' : `${String(blocking)} blocker/major finding(s)`;
+  await ctx.deps.project.tickets.transition(
+    ticket.id,
+    approved ? 'dev_tested' : 'changes_requested',
+    'code-reviewer',
+    note,
+  );
+  return blocking;
+}
+
 /** PR_REVIEW + MERGE (§15.6–7): independent review; approved branches are squash-merged in order. */
 export const prReview: SprintStep = async (ctx) => {
   const tickets = (await sprintTickets(ctx)).filter((t) => t.status === 'in_review');
@@ -72,32 +99,9 @@ export const prReview: SprintStep = async (ctx) => {
   for (const ticket of tickets) {
     const result = await reviewTicket(ctx, ticket);
     reviewChecks.push((result.data.checks as Record<string, unknown> | undefined) ?? {});
-    const findings = Array.isArray(result.data.findings)
-      ? (result.data.findings as { severity?: string }[])
-      : [];
-    const blocking = findings.filter(
-      (f) => f.severity === 'blocker' || f.severity === 'major',
-    ).length;
-    const verdict =
-      result.data.verdict === 'approved' && blocking === 0 ? 'approved' : 'changes_requested';
-    ctx.run.reviews[ticket.id] = { verdict, majors: blocking };
+    const blocking = await applyReview(ctx, ticket, result);
     majors += blocking;
-    if (verdict === 'approved') {
-      await ctx.deps.project.tickets.transition(
-        ticket.id,
-        'dev_tested',
-        'code-reviewer',
-        'review approved',
-      );
-    } else {
-      changes++;
-      await ctx.deps.project.tickets.transition(
-        ticket.id,
-        'changes_requested',
-        'code-reviewer',
-        `${String(blocking)} blocker/major finding(s)`,
-      );
-    }
+    if (ctx.run.reviews[ticket.id]?.verdict === 'changes_requested') changes++;
   }
   ctx.run.measurements.reviewBlockersOrMajors = majors;
   Object.assign(ctx.run.measurements, reviewMeasurements(reviewChecks));
@@ -121,8 +125,24 @@ export const prReview: SprintStep = async (ctx) => {
     );
   }
   await saveSprintRun(ctx.deps.project.root, ctx.run);
+  if (tickets.length > 0)
+    await updateDocsAfterMerge(
+      ctx,
+      tickets.map((t) => t.id),
+    );
   return next(`reviewed and merged ${String(tickets.length)} ticket(s)`);
 };
+
+/** After merges (§15 project memory): the tech-writer updates the reuse registry and README. */
+async function updateDocsAfterMerge(ctx: SprintContext, merged: readonly string[]): Promise<void> {
+  await delegate(ctx.deps, {
+    agent: 'tech-writer',
+    mode: 'after-merge',
+    task: `Update the reuse registry and README for the code merged in sprint ${String(ctx.run.sprint)}: ${merged.join(', ')}.`,
+    inputs: ['git log -p on the main branch for these tickets', forgePaths.reuseRegistry],
+    outputs: [forgePaths.reuseRegistry, 'README.md (only if setup changed)'],
+  });
+}
 
 /** QA (§15.8): the qa-engineer tests the sprint; P0/P1 bugs send the sprint back to BUILD. */
 export const qa: SprintStep = async (ctx) => {
@@ -154,15 +174,23 @@ export const qa: SprintStep = async (ctx) => {
 /** DEMO (§15.9): the product-manager checks acceptance per story and writes demo.md. */
 export const demo: SprintStep = async (ctx) => {
   const dir = sprintDir(ctx.run.sprint);
+  const recording = await delegate(ctx.deps, {
+    agent: 'qa-engineer',
+    mode: 'demo-recording',
+    task: `Record the sprint ${String(ctx.run.sprint)} journeys with Playwright (video on) for the demo.`,
+    inputs: [join(dir, 'test-plan.md'), `${forgePaths.tickets}/`],
+    outputs: [`${join(dir, 'demo')}/ (videos and screenshots)`],
+  });
+  const media = Array.isArray(recording.data.media) ? (recording.data.media as string[]) : [];
   await delegate(ctx.deps, {
     agent: 'product-manager',
     mode: 'demo-acceptance',
     task: `Check acceptance for sprint ${String(ctx.run.sprint)} and write the demo.`,
-    inputs: [join(dir, 'qa-report.md'), `${forgePaths.tickets}/`],
+    inputs: [join(dir, 'qa-report.md'), `${forgePaths.tickets}/`, ...media],
     outputs: [join(dir, 'demo.md')],
     template: join(ctx.deps.project.pluginDir, 'templates', 'demo.template.md'),
   });
-  return next('demo written');
+  return next(`demo written (${String(media.length)} media file(s))`);
 };
 
 function devTestMeasurements(ctx: SprintContext): void {

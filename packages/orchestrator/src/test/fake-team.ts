@@ -208,20 +208,36 @@ export function fakeTeamHandlers(
         },
       }),
     }),
-    'qa-engineer': (req) => ({
-      files: { [`${sprintPath(req.prompt)}/qa-report.md`]: '# QA\n' },
-      result: done('qa-engineer', {
-        testsRun: 10,
-        passed: 10,
-        failed: 0,
-        openP0P1: 0,
-        a11y: { serious: 0, critical: 0 },
-        lighthouse: { performance: 92 },
-        contract: 'pass',
-      }),
+    'tech-writer': () => ({
+      files: { '.forge/REUSE_REGISTRY.md': '# Reuse registry\n- **orders** (`src/BE-001.ts`)\n' },
+      result: done('tech-writer', { updated: ['.forge/REUSE_REGISTRY.md'] }),
     }),
+    'qa-engineer': (req) =>
+      req.prompt.includes('(mode: demo-recording)')
+        ? {
+            files: { [`${sprintPath(req.prompt)}/demo/checkout.webm`]: 'fake-video' },
+            result: done('qa-engineer', {
+              media: [`${sprintPath(req.prompt)}/demo/checkout.webm`],
+            }),
+          }
+        : qaRun(req.prompt),
   };
   return { ...base, ...overrides };
+}
+
+function qaRun(prompt: string): ScriptedTurn {
+  return {
+    files: { [`${sprintPath(prompt)}/qa-report.md`]: '# QA\n' },
+    result: done('qa-engineer', {
+      testsRun: 10,
+      passed: 10,
+      failed: 0,
+      openP0P1: 0,
+      a11y: { serious: 0, critical: 0 },
+      lighthouse: { performance: 92 },
+      contract: 'pass',
+    }),
+  };
 }
 
 export function fakeTeam(overrides: Record<string, ScriptedHandler> = {}): ScriptedRunner {

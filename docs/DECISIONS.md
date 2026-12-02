@@ -280,3 +280,12 @@ Still to do:
 - the live done-when check: a React, Express and PostgreSQL monorepo completing 2 real sprints, which needs the `ANTHROPIC_API_KEY` secret
 
 Deterministic proof today: `sprint-engine.test.ts` runs 2 sprints end to end with real git worktrees and merges, plus the review-loop and dev-test escalation cases. The CLI's `--until roadmap` keeps the Phase 5 stop point.
+
+## Phase 6, part 2: sprint engine finished (2026-12-03)
+
+**D-047 Project memory, demo and G5 summary** (build; closes D-046 except the live run)
+
+- **After every merge batch,** the tech-writer runs in `after-merge` mode and updates `REUSE_REGISTRY.md` (and the README if setup changed). Agents read it before building (§15 project memory). The scrum-master's retro keeps `LEARNINGS.md` up to date.
+- **DEMO** first has the qa-engineer record the sprint's journeys (`demo-recording` mode: Playwright with video on, saved under `sprint-N/demo/`). The product-manager then writes `demo.md` from that media. The qa-engineer result schema accepts either test results or `{ media }`.
+- **The G5 gate summary** now includes the demo and QA links plus the sprint's quality-gate table, so a person approving the sprint sees the evidence.
+- **Live check:** the `two-sprints` job in `live-e2e.yml` runs the CLI on an online-store idea (React + Express + PostgreSQL monorepo) in autopilot with a $40 cap, and requires at least 2 `sprint-N-end` tags. It is gated on the `ANTHROPIC_API_KEY` secret.
