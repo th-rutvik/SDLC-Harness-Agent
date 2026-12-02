@@ -1,0 +1,10 @@
+{
+  "name": "forge",
+  "version": "0.0.0",
+  "description": "SprintForge: a multi-agent Agile delivery harness. Runs intake, PRD, architecture, backlog, sprints, QA, demo and release as /forge:* commands.",
+  "author": {
+    "name": "SprintForge contributors"
+  },
+  "license": "MIT",
+  "keywords": ["agile", "scrum", "multi-agent", "sdlc", "orchestrator"]
+}

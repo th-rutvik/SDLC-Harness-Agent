@@ -1,0 +1,23 @@
+{
+  "name": "@sprintforge/core",
+  "version": "0.0.0",
+  "description": "Schemas, state machine, versioned artifact store, ticket store, traceability and loggers.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit"
+  }
+}

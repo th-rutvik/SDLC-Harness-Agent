@@ -1,0 +1,8 @@
+{
+  "//": "Editor and type-aware ESLint config for root-level files. Packages have their own tsconfig.json.",
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": ["*.ts", "tests/**/*.ts"]
+}

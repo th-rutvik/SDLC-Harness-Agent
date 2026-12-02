@@ -1,0 +1,30 @@
+{
+  "name": "@sprintforge/cli",
+  "version": "0.0.0",
+  "description": "The sprintforge command-line interface.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "sprintforge": "./dist/bin.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@sprintforge/core": "workspace:*",
+    "@sprintforge/orchestrator": "workspace:*"
+  }
+}
