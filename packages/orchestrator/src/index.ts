@@ -28,3 +28,12 @@ export {
 } from './runner/scripted-runner.js';
 export { fromResultMessage, SdkAgentRunner, type SdkRunnerOptions } from './runner/sdk-runner.js';
 export type { AgentRunner, AgentRunRequest, AgentRunResult } from './runner/types.js';
+export {
+  analyzeChange,
+  applyChange,
+  autopilotDecision,
+  decideProposedChange,
+  runChangeRequest,
+  type ChangeDecision,
+  type ChangeOutcome,
+} from './changes.js';

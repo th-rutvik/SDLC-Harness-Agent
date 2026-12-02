@@ -65,6 +65,67 @@ const PRD = doc(
   '# PRD\n\n| FR-001 | Checkout | Must |\n\n- Given a cart, When checkout, Then an order\n\n## Version history\n',
 );
 
+const PRD_1_1 = renderArtifact(
+  {
+    artifact: 'PRD',
+    version: '1.1.0',
+    status: 'draft',
+    updated: '2026-12-03',
+    changelog: [
+      { version: '1.0.0', date: '2026-12-03', summary: 'Initial PRD', cr: null },
+      { version: '1.1.0', date: '2026-12-03', summary: 'Role-based admin area', cr: 'CR-001' },
+    ],
+  },
+  '# PRD\n\n| FR-001 | Checkout | Must |\n| FR-002 | Admin area | Must |\n\n## Version history\n',
+);
+
+/** change-manager: analyze writes the impact analysis; apply adds a CR ticket for the next sprint. */
+function changeManager(prompt: string): ScriptedTurn {
+  const cr = /(CR-\d{3})/.exec(prompt)?.[1] ?? 'CR-001';
+  if (prompt.includes('(mode: apply)')) {
+    return {
+      files: {
+        '.forge/tickets/CH-001.json': ticket('CH-001', [], {
+          type: 'change',
+          title: 'Role-based admin area',
+          linkedRequirements: ['FR-002'],
+          builtAgainst: { prd: '1.1.0', apiContract: '1.0.0', dbSchema: '1.0.0' },
+          sprint: 1,
+          changeRequest: cr,
+        }),
+      },
+      result: done('change-manager', { cr, status: 'approved', newTickets: 1 }),
+    };
+  }
+  return {
+    result: done('change-manager', {
+      cr,
+      classification: 'MINOR',
+      status: 'proposed',
+      artifactBumps: [{ artifact: 'PRD', from: '1.0.0', to: '1.1.0' }],
+      breakingApi: false,
+      migrationNeeded: true,
+      effortPoints: 5,
+    }),
+  };
+}
+
+function productManager(prompt: string): ScriptedTurn {
+  if (prompt.includes('(mode: revise)')) {
+    return {
+      files: { '.forge/docs/PRD.md': PRD_1_1 },
+      result: done('product-manager', { prdVersion: '1.1.0' }),
+    };
+  }
+  if (prompt.includes('(mode: demo-acceptance)')) {
+    return {
+      files: { [`${sprintPath(prompt)}/demo.md`]: '# Demo\n' },
+      result: done('product-manager', { stories: [] }),
+    };
+  }
+  return { files: { '.forge/docs/PRD.md': PRD }, result: done('product-manager') };
+}
+
 /** The sprint folder named in a prompt ("sprint 1" → ".forge/sprints/sprint-1"). */
 const sprintPath = (prompt: string) =>
   `.forge/sprints/sprint-${/sprint (\d+)/.exec(prompt)?.[1] ?? '0'}`;
@@ -97,6 +158,12 @@ function scrumMaster(prompt: string): ScriptedTurn {
   if (prompt.includes('(mode: planning)')) {
     return {
       files: { [`${sprintPath(prompt)}/plan.md`]: '# Plan\n' },
+      result: done('scrum-master'),
+    };
+  }
+  if (prompt.includes('(mode: replan)')) {
+    return {
+      files: { '.forge/sprints/ROADMAP.md': doc('ROADMAP', '# Roadmap (re-planned)\n') },
       result: done('scrum-master'),
     };
   }
@@ -169,13 +236,7 @@ export function fakeTeamHandlers(
       },
       result: done('document-analyst', { requirementCount: 1 }),
     }),
-    'product-manager': (req) =>
-      req.prompt.includes('(mode: demo-acceptance)')
-        ? {
-            files: { [`${sprintPath(req.prompt)}/demo.md`]: '# Demo\n' },
-            result: done('product-manager', { stories: [] }),
-          }
-        : { files: { '.forge/docs/PRD.md': PRD }, result: done('product-manager') },
+    'product-manager': (req) => productManager(req.prompt),
     'solution-architect': (req) => architect(req.prompt),
     'database-designer': () => ({
       files: {
@@ -208,6 +269,7 @@ export function fakeTeamHandlers(
         },
       }),
     }),
+    'change-manager': (req) => changeManager(req.prompt),
     'tech-writer': () => ({
       files: { '.forge/REUSE_REGISTRY.md': '# Reuse registry\n- **orders** (`src/BE-001.ts`)\n' },
       result: done('tech-writer', { updated: ['.forge/REUSE_REGISTRY.md'] }),

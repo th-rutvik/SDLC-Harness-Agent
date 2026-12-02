@@ -137,6 +137,15 @@ export class Orchestrator {
   }
 
   /** Changes the delivery mode (`/forge:mode`). */
+  /** For flows outside the main loop (change requests): agent access and logged transitions. */
+  delegateDeps(): DelegateDeps {
+    return this.deps();
+  }
+
+  async send(event: ForgeMachineEvent, summary: string, by: string): Promise<void> {
+    await this.transition(event, summary, by);
+  }
+
   async setMode(mode: Intake['mode']): Promise<void> {
     await this.transition({ type: 'SET_MODE', mode }, `mode → ${mode}`, 'user');
   }

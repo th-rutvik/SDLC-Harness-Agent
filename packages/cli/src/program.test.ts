@@ -105,6 +105,41 @@ describe('sprintforge CLI', () => {
     await access(join(root, '.forge/docs/source/manifest.json'));
   }, 60_000);
 
+  it('change, decide, history and diff (Phase 7)', async () => {
+    await cli()(
+      'start',
+      '--doc',
+      exampleDoc,
+      '--mode',
+      'supervised',
+      '--yes',
+      '--until',
+      'roadmap',
+    );
+    out = [];
+    await cli()('change', 'Add a role-based admin area');
+    expect(out).toEqual([
+      'CR-001: proposed (MINOR)',
+      'Decide with: sprintforge decide CR-001 <now|later|reject>',
+    ]);
+
+    out = [];
+    await cli()('decide', 'CR-001', 'now');
+    expect(out[0]).toBe('CR-001: approved (MINOR)');
+    expect(out[1]).toMatch(/^Stale tickets: /);
+
+    out = [];
+    await cli()('history');
+    const history = out.join('\n');
+    expect(history).toMatch(/baseline {2}G1-2026-12-03/);
+    expect(history).toMatch(/change {4}CR-001 approved \(MINOR\): Add a role-based admin area/);
+    expect(history).toMatch(/CR-001 approved \(MINOR\)/);
+
+    out = [];
+    await cli()('diff', '.forge/docs/PRD.md', '1.0.0', '1.1.0');
+    expect(out.join('\n')).toMatch(/^\+\| FR-002 \| Admin area \| Must \|$/m);
+  }, 120_000);
+
   it('rejects an invalid mode', async () => {
     await expect(cli()('start', '--idea', 'x', '--mode', 'yolo')).rejects.toMatchObject({
       code: 'commander.invalidArgument',
