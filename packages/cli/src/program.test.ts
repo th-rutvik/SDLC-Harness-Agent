@@ -1,4 +1,5 @@
-import { access, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { access, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -139,6 +140,25 @@ describe('sprintforge CLI', () => {
     await cli()('diff', '.forge/docs/PRD.md', '1.0.0', '1.1.0');
     expect(out.join('\n')).toMatch(/^\+\| FR-002 \| Admin area \| Must \|$/m);
   }, 120_000);
+
+  it('rollback restores a sprint tag on a new branch and records a CR', async () => {
+    const git = (...args: string[]) => execFileSync('git', args, { cwd: root, encoding: 'utf8' });
+    git('init', '-q', '-b', 'main');
+    git('config', 'user.name', 'test');
+    git('config', 'user.email', 'test@example.invalid');
+    await writeFile(join(root, 'app.ts'), 'v1\n');
+    git('add', '.');
+    git('commit', '-qm', 'sprint 1');
+    git('tag', 'sprint-1-end');
+    await writeFile(join(root, 'app.ts'), 'v2\n');
+    git('commit', '-qam', 'sprint 2');
+
+    await cli()('rollback', 'sprint-1-end', '--reason', 'Sprint 2 broke checkout');
+
+    expect(out[0]).toBe('CR-001: restored sprint-1-end on branch rollback/sprint-1-end-2026-12-03');
+    expect(git('show', 'rollback/sprint-1-end-2026-12-03:app.ts')).toBe('v1\n');
+    expect(git('branch', '--show-current').trim()).toBe('main');
+  });
 
   it('rejects an invalid mode', async () => {
     await expect(cli()('start', '--idea', 'x', '--mode', 'yolo')).rejects.toMatchObject({

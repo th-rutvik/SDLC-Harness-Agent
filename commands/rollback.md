@@ -9,7 +9,6 @@ Target: `$ARGUMENTS`
 
 1. Load the `forge:forge-workflow` skill. Confirm that the target exists: a git tag (`sprint-2-end`) or `.forge/baselines/<name>.json`.
 2. **Ask the user for the reason, and confirm.** Autopilot never rolls back on its own.
-3. Start `forge:change-manager` (`analyze`) with "Rollback to <target>: <reason>". This creates a CR, which records what is lost.
-4. Create the branch `rollback/<target>-<date>` from the target tag. **Never** use `reset --hard`, force-push, or rewrite `main`.
-5. Restore `.forge/docs/**` to the baseline's versions on that branch. Mark tickets built after the target as `stale`.
-6. Commit (`forge(ROLLBACK): restore <target> (CR-NNN)`). Tell the user how to review the branch and merge it.
+3. Run `sprintforge rollback <target> --reason "<reason>"`. It creates the CR, the branch `rollback/<target>-<date>` with the target's files restored, and commits it. It **never** uses `reset --hard`, force-pushes, or rewrites `main`.
+4. Mark tickets built after the target as `stale`, and start `forge:change-manager` (`analyze`) on the CR to record what is lost.
+5. Tell the user how to review the branch (`git diff HEAD <branch>`) and merge it.

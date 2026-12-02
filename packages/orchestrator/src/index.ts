@@ -37,3 +37,4 @@ export {
   type ChangeDecision,
   type ChangeOutcome,
 } from './changes.js';
+export { rollback, type RollbackResult } from './rollback.js';

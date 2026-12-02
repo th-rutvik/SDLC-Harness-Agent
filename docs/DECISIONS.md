@@ -314,3 +314,12 @@ Proof: the deterministic Phase 7 done-when test runs "add a role-based admin are
 - The roadmap is re-planned, and CH-001 is delivered and closed in the next sprint, linked to CR-001 and FR-002.
 
 **D-049 Still to do in Phase 7:** `/forge:rollback` (restore a baseline on a new branch and open a CR) and `/forge:hotfix` (the fast path from the release tag), plus closing a CR as `done` once all its tickets are delivered.
+
+**D-050 Rollback is code, not an agent step.** `rollback(root, target, reason)` in the orchestrator (CLI: `sprintforge rollback <tag|baseline> --reason "<why>"`):
+
+- Resolves a git tag (`sprint-2-end`) or a baseline's recorded commit.
+- Refuses a dirty working tree and an empty reason.
+- Commits a CR on the current branch recording the target and reason, then creates `rollback/<target>-<date>` and restores every tracked file from the target there (keeping the CR record).
+- Never resets, force-pushes or rewrites history; the user returns to their branch and reviews the rollback branch before merging.
+
+`/forge:rollback` now calls this command after the user confirms the reason. `/forge:hotfix` and closing CRs as `done` remain open (D-049).

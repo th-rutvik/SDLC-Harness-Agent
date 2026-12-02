@@ -14,6 +14,7 @@ import {
 import {
   decideProposedChange,
   Orchestrator,
+  rollback,
   runChangeRequest,
   type ChangeDecision,
   type ChangeOutcome,
@@ -101,6 +102,15 @@ function printOutcome(deps: CliDeps, outcome: ChangeOutcome): void {
 }
 
 export function addChangeCommands(program: Command, deps: CliDeps, root: () => string): void {
+  program
+    .command('rollback <target>')
+    .description('Restore a sprint tag or baseline on a new branch (never rewrites history).')
+    .requiredOption('--reason <text>', 'why you are rolling back (recorded in a CR)')
+    .action(async (target: string, opts: { reason: string }) => {
+      const result = await rollback(root(), target, opts.reason, deps.now());
+      deps.out(`${result.cr}: restored ${target} on branch ${result.branch}`);
+      deps.out(`Review it with: git diff HEAD ${result.branch}`);
+    });
   program
     .command('change <description>')
     .description('Open a change request: impact analysis, then approve now / later / reject.')
