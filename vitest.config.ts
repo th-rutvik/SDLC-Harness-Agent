@@ -11,6 +11,7 @@ export default defineConfig({
             'packages/{core,orchestrator,parsers,cli,server}/src/**/*.test.ts',
             'hooks/**/*.test.ts',
             'tests/**/*.test.ts',
+            'scripts/**/*.test.ts',
           ],
         },
       },

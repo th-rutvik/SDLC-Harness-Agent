@@ -1,0 +1,9 @@
+{
+  "//": "Scripts run directly with Node's type stripping, like the hooks.",
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true
+  },
+  "include": ["**/*.ts"]
+}

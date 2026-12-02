@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "createdAt": "2026-12-03T10:00:00Z",
+  "summary": "An online store for a small coffee roaster",
+  "inputType": "document",
+  "documents": [{ "path": "examples/online-store-prd.pdf", "kind": "pdf" }],
+  "idea": null,
+  "projectType": "new",
+  "existingRepo": null,
+  "mode": "supervised",
+  "constraints": {
+    "deadline": null,
+    "sprints": null,
+    "sprintCapacity": 20,
+    "stackPreferences": [],
+    "hosting": null,
+    "hostingBudgetUsdPerMonth": null,
+    "compliance": [],
+    "aiBudgetUsd": 50
+  },
+  "integrations": {
+    "figma": null,
+    "tracker": "none",
+    "vcs": "github",
+    "database": null,
+    "slack": false,
+    "docs": "none"
+  },
+  "answeredBy": "user"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "BE-012",
+  "type": "story",
+  "epic": "EPIC-03",
+  "title": "Create POST /orders endpoint (operationId createOrder)",
+  "description": "Implement createOrder per API_CONTRACT.yaml. Validates stock, applies discount, returns 201 with Location.",
+  "acceptanceCriteria": [
+    "Given an authenticated shopper with 2 in-stock items in the cart, When they POST /orders, Then the response is 201 And an order with 2 items is stored"
+  ],
+  "linkedRequirements": ["FR-014"],
+  "builtAgainst": { "prd": "1.0.0", "apiContract": "1.0.0", "dbSchema": "1.0.0" },
+  "repo": "api",
+  "service": "orders",
+  "assignee": "backend-developer",
+  "storyPoints": 3,
+  "actualEffort": null,
+  "priority": "P0",
+  "sprint": 2,
+  "dependsOn": ["DB-004"],
+  "status": "todo",
+  "branch": "feat/BE-012-create-order",
+  "worktree": ".forge/worktrees/BE-012",
+  "prUrl": null,
+  "changeRequest": null,
+  "history": [
+    { "at": "2026-01-01T00:00:00Z", "by": "scrum-master", "event": "created", "note": "" }
+  ]
+}

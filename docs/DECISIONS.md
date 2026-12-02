@@ -90,20 +90,61 @@ The owner's updated `PROJECT_BRIEF.md` did not arrive with the Phase 1 request, 
 
 ## Tool verification log
 
-| Tool                                                                                   | Phase | Status   | Notes                                                                      |
-| -------------------------------------------------------------------------------------- | ----- | -------- | -------------------------------------------------------------------------- |
-| `@anthropic-ai/claude-agent-sdk`                                                       | 0     | Verified | Renamed from Claude Code SDK; API-key auth only for third-party products   |
-| Claude Code plugins                                                                    | 1     | Verified | `claude plugin validate .` passes (warning: no icon, deferred to Phase 10) |
-| Node.js 26 LTS                                                                         | 0     | Verified | LTS since 2026-10; Node 27+ moves to yearly releases                       |
-| pnpm 10.28, Turborepo 2.11, tsup 9.0                                                   | 1     | Verified |                                                                            |
-| TypeScript 6.0.3                                                                       | 1     | Verified | See D-009                                                                  |
-| ESLint 9.39.5 + typescript-eslint 8.74 + sonarjs 4.2.3                                 | 1     | Verified | See D-008 (ESLint 9 is end-of-life)                                        |
-| Vitest 5.1, Vite 8.4, React 19.3, TanStack Router 1.170, Tailwind 4.3                  | 1     | Verified |                                                                            |
-| husky 9, lint-staged 17, Changesets 3.1                                                | 1     | Verified |                                                                            |
-| GitHub Actions: checkout v7, setup-node v7, pnpm/action-setup v6                       | 1     | Verified | Latest major tags on 2026-12-02                                            |
-| `@playwright/mcp`                                                                      | 0     | Verified | `npx @playwright/mcp@latest`                                               |
-| `chrome-devtools-mcp`                                                                  | 0     | Verified | `npx -y chrome-devtools-mcp@latest`                                        |
-| `markitdown-mcp` (Microsoft)                                                           | 0     | Verified | `uvx markitdown-mcp`                                                       |
-| Figma, shadcn, Context7, SonarQube, Jira, Linear, GitHub, Postgres, Slack, Notion MCPs | —     | Pending  | Verify in the phase that first needs each                                  |
-| `fastify-type-provider-zod` with Zod 4                                                 | —     | Pending  | Phase 8                                                                    |
-| oasdiff, Schemathesis, Pact, Stryker, Lighthouse CI, axe-core                          | —     | Pending  | Phase 6                                                                    |
+| Tool                                                                                   | Phase | Status         | Notes                                                                      |
+| -------------------------------------------------------------------------------------- | ----- | -------------- | -------------------------------------------------------------------------- |
+| `@anthropic-ai/claude-agent-sdk`                                                       | 0     | Verified       | Renamed from Claude Code SDK; API-key auth only for third-party products   |
+| Claude Code plugins                                                                    | 1     | Verified       | `claude plugin validate .` passes (warning: no icon, deferred to Phase 10) |
+| Node.js 26 LTS                                                                         | 0     | Verified       | LTS since 2026-10; Node 27+ moves to yearly releases                       |
+| pnpm 10.28, Turborepo 2.11, tsup 9.0                                                   | 1     | Verified       |                                                                            |
+| TypeScript 6.0.3                                                                       | 1     | Verified       | See D-009                                                                  |
+| ESLint 9.39.5 + typescript-eslint 8.74 + sonarjs 4.2.3                                 | 1     | Verified       | See D-008 (ESLint 9 is end-of-life)                                        |
+| Vitest 5.1, Vite 8.4, React 19.3, TanStack Router 1.170, Tailwind 4.3                  | 1     | Verified       |                                                                            |
+| husky 9, lint-staged 17, Changesets 3.1                                                | 1     | Verified       |                                                                            |
+| GitHub Actions: checkout v7, setup-node v7, pnpm/action-setup v6                       | 1     | Verified       | Latest major tags on 2026-12-02                                            |
+| `@playwright/mcp`                                                                      | 0     | Verified       | `npx @playwright/mcp@latest`                                               |
+| `chrome-devtools-mcp`                                                                  | 0     | Verified       | `npx -y chrome-devtools-mcp@latest`                                        |
+| `markitdown-mcp` (Microsoft)                                                           | 0     | Verified       | `uvx markitdown-mcp`                                                       |
+| `create-vite` 9.4 (`--template react-ts`)                                              | 2     | Verified       | Now defaults to oxlint + TS 7; the pack uses its own template (D-029)      |
+| Express 5.3, Zod 4.6, helmet 8.3, pino 10.4, pino-http 11, supertest 7.3, tsx 4.23     | 2     | Verified       | express pack scaffold green                                                |
+| TanStack Query 5.108, MSW 3.0, orval 8.51, @faker-js/faker 10.6, Testing Library 16.3  | 2     | Verified       | react-vite pack scaffold and orval generation green                        |
+| dependency-cruiser 18.9, jscpd 5.4, @axe-core/playwright 4.14, @playwright/test 1.65   | 2     | Verified (npm) | Used from Phase 6                                                          |
+| Claude Code CLI 2.1.334: `-p`, `--plugin-dir`, `--max-budget-usd`, `--output-format`   | 2     | Verified       | live-e2e workflow                                                          |
+| actions/upload-artifact v7                                                             | 2     | Verified       |                                                                            |
+| Figma, shadcn, Context7, SonarQube, Jira, Linear, GitHub, Postgres, Slack, Notion MCPs | —     | Pending        | Verify in the phase that first needs each                                  |
+| `fastify-type-provider-zod` with Zod 4                                                 | —     | Pending        | Phase 8                                                                    |
+| oasdiff, Schemathesis, Pact, Stryker, Lighthouse CI, axe-core                          | —     | Pending        | Phase 6                                                                    |
+
+## Phase 2: agents, commands, templates, skills (2026-12-03)
+
+**D-022 Only the Orchestrator delegates** (build)
+Claude Code now lets sub-agents start sub-agents, up to three levels deep. The brief (§2.1) assumed they couldn't. To keep one point of control, every specialist lists `Agent` in `disallowedTools` and leaves it out of `tools`. A structure test enforces this.
+
+**D-023 Skills are namespaced and loaded twice** (build)
+Plugin skills are namespaced `forge:<skill>`. Preloading plugin skills through an agent's `skills:` frontmatter has been unreliable in some Claude Code versions (a reported bug, since fixed). So each agent lists its skills in frontmatter **and** tells itself in the body to load them with the Skill tool. Skill folders are flat (`skills/<name>/`, with the category in `metadata.category`) because plugin discovery reads one level only.
+
+**D-024 Commands stay in `commands/`** (build)
+`commands/*.md` is now the older format (skills can act as commands), but it is still supported, and it matches brief §19. Knowledge skills set `user-invocable: false`, so the only `/forge:*` entries are the 17 commands.
+
+**D-025 Orchestrator rules live in skills** (build, implements D-016)
+`forge-workflow` covers the state machine, `.forge/` layout, modes and gates, delegation, versioning, escalation and budget. `agent-result-contract` covers the JSON result. `gate-summary` covers the gate format. Every command loads `forge-workflow` first.
+
+**D-026 Specialists never talk to the user** (build)
+Agents return `status: "blocked"` with structured questions, and the Orchestrator asks the user, or logs assumptions in headless and autopilot runs. Path B discovery is therefore a loop of up to about three rounds between the Orchestrator and the product-manager.
+
+**D-027 Model per agent** (build)
+
+- opus: architect, code-reviewer and security-reviewer (§18).
+- sonnet: all other agents.
+- The document-analyst uses sonnet, not a fast model: requirement extraction and gap finding need reasoning, and a missed requirement is expensive. Overridable in `.forge/config.json`.
+
+**D-028 QA write limits are enforced in Phase 3** (build)
+The brief says QA can't edit source code, but QA must write E2E, contract and performance tests. QA therefore keeps Write and Edit, with path limits stated in its prompt. A global PreToolUse hook that checks the calling agent's identity against per-agent path allow-lists is planned for Phase 3, after the hook input fields are verified.
+
+**D-029 Stack packs ship their own templates** (build)
+`create-vite` 9.4 now scaffolds with oxlint and TypeScript 7. The `react-vite` pack ships a full template with TS 6.0 and ESLint, sonarjs and react-hooks, so the §16 gates work (see D-009), rather than patching `create-vite` output that may change. Both packs were scaffolded and checked for real: test, typecheck, lint, build and dependency-cruiser are green. orval generated a typed client and MSW mocks from a sample OpenAPI 3.1 contract, which then typechecked.
+
+**D-030 Live checks run in CI, gated on a secret** (build)
+This workspace has no model access, so the Phase 2 "done when" check (`/forge:start` on both paths) runs in `.github/workflows/live-e2e.yml`. It runs headless Claude Code with `--plugin-dir`, a `--max-budget-usd 5` cap per run, and bypassed permissions on the ephemeral runner (the guard hook still blocks dangerous Bash). It is skipped with a notice until the repo has an `ANTHROPIC_API_KEY` Actions secret. `scripts/live/check-start-output.ts`, which has its own unit tests, checks the results.
+
+**D-031 Examples are synthetic and generated** (build)
+The PDF and DOCX are built from Markdown sources by `examples/scripts/generate-examples.py` (reportlab and python-docx). Every company and person in them is fictional. The sources contain deliberate gaps and contradictions for gap analysis to find: USD-only vs EU sales, no payment provider, undecided shipping.

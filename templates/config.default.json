@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "sprintCapacity": 20,
+  "buildOrder": "parallel",
+  "maxReviewLoops": 3,
+  "maxSchemaRetries": 2,
+  "thresholds": {
+    "cognitiveComplexity": 15,
+    "cyclomaticComplexity": 10,
+    "duplicationPct": 3,
+    "architectureViolations": 0,
+    "coverageChangedFilesPct": 80,
+    "mutationScorePct": 60,
+    "a11ySeriousOrCritical": 0,
+    "lighthousePerformance": 85,
+    "securityHighOrCritical": 0,
+    "secrets": 0,
+    "openP0P1Bugs": 0
+  },
+  "models": {
+    "solution-architect": "opus",
+    "code-reviewer": "opus",
+    "security-reviewer": "opus"
+  },
+  "budgets": { "runUsd": 50, "sprintUsd": 15, "warnAtPct": 80 },
+  "integrations": { "slack": null, "tracker": null }
+}

@@ -1,0 +1,79 @@
+name: Live E2E
+
+# Runs the build-plan "done when" checks that need real Claude runs.
+# Skipped (green, with a notice) until the repo has an ANTHROPIC_API_KEY Actions secret.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  forge-start:
+    name: /forge:start (${{ matrix.path }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        path: [document, idea]
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      # Hard cap per run; the whole matrix stays under 2 × this.
+      MAX_BUDGET_USD: '5'
+    steps:
+      - name: Check for API key
+        id: key
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::notice::ANTHROPIC_API_KEY secret not set; live E2E skipped."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v7
+        if: steps.key.outputs.present == 'true'
+      - uses: actions/setup-node@v7
+        if: steps.key.outputs.present == 'true'
+        with:
+          node-version: 26
+      - name: Install Claude Code
+        if: steps.key.outputs.present == 'true'
+        run: npm install -g @anthropic-ai/claude-code@2.1.334
+      - name: Run /forge:start in an empty project
+        if: steps.key.outputs.present == 'true'
+        run: |
+          PROJECT="$RUNNER_TEMP/project"
+          mkdir -p "$PROJECT" && cd "$PROJECT"
+          git init -q && git config user.name ci && git config user.email ci@example.invalid
+          if [ "${{ matrix.path }}" = "document" ]; then
+            ARGS="--doc $GITHUB_WORKSPACE/examples/online-store-prd.pdf"
+          else
+            IDEA="$(tr -d '"\n' < "$GITHUB_WORKSPACE/examples/ideas/todo-app.md")"
+            ARGS="--idea \"$IDEA\""
+          fi
+          PROMPT="/forge:start $ARGS --mode autopilot --yes"
+          echo "prompt: $PROMPT"
+          # Ephemeral CI runner: permissions are bypassed; the plugin's guard hook still blocks dangerous Bash.
+          claude -p "$PROMPT" \
+            --plugin-dir "$GITHUB_WORKSPACE" \
+            --dangerously-skip-permissions \
+            --max-budget-usd "$MAX_BUDGET_USD" \
+            --output-format json > "$RUNNER_TEMP/claude-output.json"
+      - name: Check outputs
+        if: steps.key.outputs.present == 'true'
+        run: node scripts/live/check-start-output.ts "$RUNNER_TEMP/project" "${{ matrix.path }}"
+      - name: Upload .forge for review
+        if: always() && steps.key.outputs.present == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: forge-start-${{ matrix.path }}
+          path: |
+            ${{ runner.temp }}/project/.forge
+            ${{ runner.temp }}/claude-output.json
+          if-no-files-found: warn
