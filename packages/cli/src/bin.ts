@@ -1,12 +1,23 @@
 #!/usr/bin/env node
-import { createRequire } from 'node:module';
+import { HeadlessInteraction } from '@sprintforge/orchestrator';
 
-import { runCli } from './index.js';
+import { TerminalInteraction } from './interactive.js';
+import { createProgram, defaultDeps } from './program.js';
 
-const require = createRequire(import.meta.url);
-const { version } = require('../package.json') as { version: string };
+const interactive = process.stdin.isTTY && process.stdout.isTTY;
 
-const result = runCli(process.argv.slice(2), version);
-if (result.stdout) console.log(result.stdout);
-if (result.stderr) console.error(result.stderr);
-process.exitCode = result.exitCode;
+const program = createProgram(
+  defaultDeps({
+    makeInteraction: (headless) =>
+      headless || !interactive
+        ? new HeadlessInteraction({ approveGates: headless })
+        : new TerminalInteraction(),
+  }),
+);
+
+try {
+  await program.parseAsync(process.argv);
+} catch (error) {
+  console.error(`sprintforge: ${error instanceof Error ? error.message : String(error)}`);
+  process.exitCode = 1;
+}

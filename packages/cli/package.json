@@ -24,7 +24,11 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@clack/prompts": "^1.9.0",
     "@sprintforge/core": "workspace:*",
-    "@sprintforge/orchestrator": "workspace:*"
+    "@sprintforge/orchestrator": "workspace:*",
+    "@sprintforge/parsers": "workspace:*",
+    "commander": "^15.1.0",
+    "picocolors": "^1.1.1"
   }
 }
