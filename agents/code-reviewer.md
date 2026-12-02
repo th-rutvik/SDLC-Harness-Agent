@@ -28,7 +28,7 @@ You are the **code-reviewer** on a SprintForge delivery team. You did not write 
    - tests with coverage on the changed files
    - `npx --yes jscpd` for duplicated code
    - `npx --yes dependency-cruiser` for architecture rules
-   - `semgrep` (if installed)
+   - `semgrep` and `gitleaks` (if installed)
 2. Go through every item in `forge:pr-review-checklist`.
 3. Search the codebase for existing code the diff duplicates.
 

@@ -23,17 +23,17 @@ const doc = (artifact: string, body: string) =>
     body,
   );
 
-const done = (agent: string, data: Record<string, unknown> = {}, artifacts: string[] = []) => ({
+const done = (agent: string, data: Record<string, unknown> = {}) => ({
   agent,
   status: 'done',
   summary: `${agent} finished.`,
-  artifacts: artifacts.map((path) => ({ path, artifact: null, version: null, change: 'created' })),
+  artifacts: [],
   questions: [],
   assumptions: [],
   data,
 });
 
-const ticket = (id: string, dependsOn: string[] = []) =>
+const ticket = (id: string, dependsOn: string[] = [], extra: Record<string, unknown> = {}) =>
   JSON.stringify({
     id,
     type: 'story',
@@ -57,6 +57,7 @@ const ticket = (id: string, dependsOn: string[] = []) =>
     prUrl: null,
     changeRequest: null,
     history: [],
+    ...extra,
   });
 
 const PRD = doc(
@@ -64,7 +65,93 @@ const PRD = doc(
   '# PRD\n\n| FR-001 | Checkout | Must |\n\n- Given a cart, When checkout, Then an order\n\n## Version history\n',
 );
 
-/** A scripted team that writes valid artifacts, like the real agents would. */
+/** The sprint folder named in a prompt ("sprint 1" → ".forge/sprints/sprint-1"). */
+const sprintPath = (prompt: string) =>
+  `.forge/sprints/sprint-${/sprint (\d+)/.exec(prompt)?.[1] ?? '0'}`;
+
+const PACKAGE_JSON = `${JSON.stringify(
+  {
+    name: 'app',
+    private: true,
+    scripts: { lint: 'true', typecheck: 'true', test: 'true', build: 'true' },
+  },
+  null,
+  2,
+)}\n`;
+
+/** A developer writes a package.json (identical in every branch) and one source file per ticket. */
+function developer(agent: string): ScriptedHandler {
+  return (req) => {
+    const id = /Implement ([A-Z]+-\d+)/.exec(req.prompt)?.[1] ?? 'X-000';
+    return {
+      files: {
+        'package.json': PACKAGE_JSON,
+        [`src/${id}.ts`]: `export const ${id.replace('-', '_')} = true;\n`,
+      },
+      result: done(agent, { ticket: id, branch: 'feat', devTest: { lint: 'pass', test: 'pass' } }),
+    };
+  };
+}
+
+function scrumMaster(prompt: string): ScriptedTurn {
+  if (prompt.includes('(mode: planning)')) {
+    return {
+      files: { [`${sprintPath(prompt)}/plan.md`]: '# Plan\n' },
+      result: done('scrum-master'),
+    };
+  }
+  if (prompt.includes('(mode: retro)')) {
+    return {
+      files: { [`${sprintPath(prompt)}/retro.md`]: '# Retro\n' },
+      result: done('scrum-master'),
+    };
+  }
+  if (prompt.includes('(mode: backlog)')) {
+    return {
+      files: {
+        '.forge/tickets/DB-001.json': ticket('DB-001'),
+        '.forge/tickets/BE-001.json': ticket('BE-001', ['DB-001']),
+        '.forge/tickets/FE-001.json': ticket('FE-001', [], {
+          sprint: 1,
+          assignee: 'frontend-developer',
+        }),
+      },
+      result: done('scrum-master'),
+    };
+  }
+  return {
+    files: {
+      '.forge/sprints/ROADMAP.md': doc('ROADMAP', '# Roadmap\n'),
+      '.forge/TRACEABILITY.json': '{}',
+    },
+    result: done('scrum-master', { tickets: 3, sprints: 2, cycle: false }),
+  };
+}
+
+function architect(prompt: string): ScriptedTurn {
+  if (prompt.includes('(mode: stack)')) {
+    return {
+      files: {
+        '.forge/docs/TECH_STACK.md': doc('TECH_STACK', '# Stack\n'),
+        '.forge/docs/adr/ADR-0001-stack.md': '# ADR-0001\n',
+      },
+      result: done('solution-architect', {
+        packs: ['react-vite', 'express'],
+        stack: { frontend: 'react-vite' },
+      }),
+    };
+  }
+  return {
+    files: {
+      '.forge/docs/design/HLD.md': doc('HLD', '# HLD\n'),
+      '.forge/docs/design/API_CONTRACT.yaml':
+        'openapi: 3.1.0\ninfo: { title: Store, version: 1.0.0 }\npaths: {}\n',
+    },
+    result: done('solution-architect', { apiContractVersion: '1.0.0', breakingChanges: [] }),
+  };
+}
+
+/** A scripted team that writes valid artifacts and code, like the real agents would. */
 export function fakeTeamHandlers(
   overrides: Record<string, ScriptedHandler> = {},
 ): Record<string, ScriptedHandler> {
@@ -82,30 +169,14 @@ export function fakeTeamHandlers(
       },
       result: done('document-analyst', { requirementCount: 1 }),
     }),
-    'product-manager': () => ({
-      files: { '.forge/docs/PRD.md': PRD },
-      result: done('product-manager'),
-    }),
-    'solution-architect': (req): ScriptedTurn =>
-      req.prompt.includes('(mode: stack)')
+    'product-manager': (req) =>
+      req.prompt.includes('(mode: demo-acceptance)')
         ? {
-            files: {
-              '.forge/docs/TECH_STACK.md': doc('TECH_STACK', '# Stack\n'),
-              '.forge/docs/adr/ADR-0001-stack.md': '# ADR-0001\n',
-            },
-            result: done('solution-architect', {
-              packs: ['react-vite', 'express'],
-              stack: { frontend: 'react-vite' },
-            }),
+            files: { [`${sprintPath(req.prompt)}/demo.md`]: '# Demo\n' },
+            result: done('product-manager', { stories: [] }),
           }
-        : {
-            files: {
-              '.forge/docs/design/HLD.md': doc('HLD', '# HLD\n'),
-              '.forge/docs/design/API_CONTRACT.yaml':
-                'openapi: 3.1.0\ninfo: { title: Store, version: 1.0.0 }\npaths: {}\n',
-            },
-            result: done('solution-architect', { apiContractVersion: '1.0.0' }),
-          },
+        : { files: { '.forge/docs/PRD.md': PRD }, result: done('product-manager') },
+    'solution-architect': (req) => architect(req.prompt),
     'database-designer': () => ({
       files: {
         '.forge/docs/design/ERD.md': doc('ERD', '# ERD\n'),
@@ -120,22 +191,35 @@ export function fakeTeamHandlers(
       },
       result: done('ui-ux-designer'),
     }),
-    'scrum-master': (req): ScriptedTurn =>
-      req.prompt.includes('(mode: backlog)')
-        ? {
-            files: {
-              '.forge/tickets/DB-001.json': ticket('DB-001'),
-              '.forge/tickets/BE-001.json': ticket('BE-001', ['DB-001']),
-            },
-            result: done('scrum-master'),
-          }
-        : {
-            files: {
-              '.forge/sprints/ROADMAP.md': doc('ROADMAP', '# Roadmap\n'),
-              '.forge/TRACEABILITY.json': '{}',
-            },
-            result: done('scrum-master', { tickets: 2, sprints: 2, cycle: false }),
-          },
+    'scrum-master': (req) => scrumMaster(req.prompt),
+    'backend-developer': developer('backend-developer'),
+    'frontend-developer': developer('frontend-developer'),
+    'code-reviewer': () => ({
+      result: done('code-reviewer', {
+        verdict: 'approved',
+        findings: [],
+        checks: {
+          lint: 'pass',
+          coverageChangedPct: 88,
+          duplicationPct: 1,
+          architectureViolations: 0,
+          semgrep: 'pass',
+          gitleaks: 'pass',
+        },
+      }),
+    }),
+    'qa-engineer': (req) => ({
+      files: { [`${sprintPath(req.prompt)}/qa-report.md`]: '# QA\n' },
+      result: done('qa-engineer', {
+        testsRun: 10,
+        passed: 10,
+        failed: 0,
+        openP0P1: 0,
+        a11y: { serious: 0, critical: 0 },
+        lighthouse: { performance: 92 },
+        contract: 'pass',
+      }),
+    }),
   };
   return { ...base, ...overrides };
 }

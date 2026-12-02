@@ -242,3 +242,41 @@ Cost comes from `total_cost_usd`, and tokens from `modelUsage`. The Orchestrator
 
 - **Deterministic:** a scripted team of fake agents (`@sprintforge/orchestrator/testing`) writes valid artifacts. Both the pipeline and the CLI then prove that `start --doc <pdf> --mode checkpoint --yes` reaches G4: four baselines, G2 and G4 auto-approved, roadmap approved. Tests also cover supervised pause and resume, autopilot, request changes, questions becoming assumptions, escalation after 3 attempts, and the budget pause.
 - **Live, gated on the secret:** the `cli-to-g4` job in `live-e2e.yml` runs the real CLI against the example PDF with a $15 cap.
+
+## Phase 6, part 1: sprint engine (2026-12-03)
+
+**D-044 How the sprint loop runs** (build)
+`packages/orchestrator/src/sprint/` runs every phase from §15:
+
+- **PLANNING:** the scrum-master plans; the Orchestrator re-checks the Definition of Ready and marks passing tickets `ready`.
+- **CONTRACT_LOCK:** the architect locks the contract; the version and any breaking changes are recorded.
+- **BUILD:** one agent per ticket in its own git worktree. Tickets with no open dependencies build in parallel, in waves.
+- **INTEGRATION:** frontend tickets switch to the real API.
+- **DEV_TEST:** the project's own lint, typecheck, test and build scripts run in each worktree. Failures go back to the author up to twice, then the run goes BLOCKED.
+- **PR_REVIEW:** the code-reviewer sees only the diff file, the ticket and the contract. Changes requested go back to BUILD; the 3rd loop blocks.
+- **MERGE:** squash-merges in dependency order. A conflict is rolled back with `reset --merge`, never by rewriting history.
+- **QA:** P0 or P1 bugs send the sprint back to BUILD.
+- **DEMO** and **RETRO:** after the retro, the quality gates are evaluated, the sprint is tagged `sprint-N-end`, and a `sprint-N` baseline is frozen.
+
+Per-sprint working state lives in `.forge/sprints/sprint-N/run.json`, so a sprint can resume.
+
+**D-045 Where the quality-gate evidence comes from** (build)
+`evaluateQualityGates` (core) checks the §16 thresholds from config. **A required check that did not run counts as not green**, so autopilot never continues on missing evidence. The evidence comes from:
+
+- dev-test: lint, typecheck and tests
+- passing lint: the complexity limits, because the stack packs' ESLint configs enforce them
+- the reviewer's tool results: coverage, duplication, architecture, semgrep, gitleaks
+- contract lock: breaking changes
+- QA: E2E, accessibility, Lighthouse, contract, P0 and P1 bugs
+
+Each sprint writes `quality-gates.md`.
+
+**D-046 Remaining Phase 6 work** (build)
+Still to do:
+
+- the tech-writer after each merge (reuse registry and LEARNINGS)
+- demo video capture, which the QA agent records with Playwright
+- a G5 gate summary with the quality table
+- the live done-when check: a React, Express and PostgreSQL monorepo completing 2 real sprints, which needs the `ANTHROPIC_API_KEY` secret
+
+Deterministic proof today: `sprint-engine.test.ts` runs 2 sprints end to end with real git worktrees and merges, plus the review-loop and dev-test escalation cases. The CLI's `--until roadmap` keeps the Phase 5 stop point.

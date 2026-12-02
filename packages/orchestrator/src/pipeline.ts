@@ -24,6 +24,11 @@ import { gateSummary } from './gate-summary.js';
 import type { Interaction } from './interaction.js';
 import { initProject, openProject, readJsonFile, writeJsonFile, type Project } from './project.js';
 import type { AgentRunner } from './runner/types.js';
+import type { SprintContext } from './sprint/context.js';
+import type { CommandRunner } from './sprint/dev-test.js';
+import { loadSprintRun } from './sprint/sprint-run.js';
+import { SPRINT_STEPS } from './sprint/steps.js';
+import { WorktreeManager } from './sprint/worktrees.js';
 import { STEPS } from './steps/steps.js';
 
 export type RunOutcome =
@@ -40,6 +45,10 @@ export interface OrchestratorOptions {
   runner: AgentRunner;
   interaction: Interaction;
   now?: () => Date;
+  /** Stop when sprints begin (the Phase 5 "reach G4" behavior). */
+  stopAtSprints?: boolean;
+  /** Runs dev-test commands; tests inject a fake. */
+  commandRunner?: CommandRunner;
 }
 
 /** States whose NEXT passes straight through a gate when the mode allows it. */
@@ -141,7 +150,8 @@ export class Orchestrator {
         reason: this.actor.getSnapshot().context.blockedReason ?? 'blocked',
       };
     if (s.status === 'BUDGET_PAUSED') return { status: 'budget_paused', spentUsd: this.spentUsd };
-    if (s.state === 'SPRINT') return { status: 'reached_sprint', sprint: s.sprint ?? 0 };
+    if (s.state === 'SPRINT' && this.options.stopAtSprints)
+      return { status: 'reached_sprint', sprint: s.sprint ?? 0 };
     if (s.state === 'MAINTENANCE') return { status: 'maintenance' };
     if (!s.pendingGate) return null;
     return this.handleGate(s.pendingGate);
@@ -170,6 +180,7 @@ export class Orchestrator {
       await this.transition({ type: 'NEXT' }, 'intake recorded', 'orchestrator');
       return null;
     }
+    if (s.state === 'SPRINT') return this.runSprintStep(s.sprint ?? 0, s.sprintPhase ?? '');
     const step = STEPS[s.state];
     if (!step) {
       await this.transition(
@@ -186,6 +197,34 @@ export class Orchestrator {
       if (result.totalSprints !== undefined)
         this.actor.send({ type: 'SET_PLAN', totalSprints: result.totalSprints });
       await this.transition({ type: 'NEXT' }, result.summary, 'orchestrator');
+      return null;
+    } catch (error) {
+      if (!(error instanceof EscalationError)) throw error;
+      await this.transition({ type: 'BLOCK', reason: error.message }, error.message, error.agent);
+      return { status: 'blocked', reason: error.message };
+    }
+  }
+
+  private async runSprintStep(sprint: number, phase: string): Promise<RunOutcome | null> {
+    const step = SPRINT_STEPS[phase];
+    if (!step) return null; // SPRINT_REVIEW is a gate, handled in handleStops
+    const run = await loadSprintRun(this.project.root, sprint);
+    const worktrees = new WorktreeManager(
+      this.project.root,
+      await this.project.git.currentBranch(),
+    );
+    await worktrees.ignoreWorktrees();
+    const ctx: SprintContext = {
+      deps: this.deps(),
+      run,
+      worktrees,
+      ...(this.options.commandRunner ? { commandRunner: this.options.commandRunner } : {}),
+    };
+    try {
+      const result = await step(ctx);
+      if (this.state.status === 'BUDGET_PAUSED')
+        return { status: 'budget_paused', spentUsd: this.spentUsd };
+      await this.transition(result.event, result.summary, 'orchestrator');
       return null;
     } catch (error) {
       if (!(error instanceof EscalationError)) throw error;
