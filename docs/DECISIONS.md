@@ -110,6 +110,7 @@ The owner's updated `PROJECT_BRIEF.md` did not arrive with the Phase 1 request, 
 | dependency-cruiser 18.9, jscpd 5.4, @axe-core/playwright 4.14, @playwright/test 1.65   | 2     | Verified (npm) | Used from Phase 6                                                          |
 | Claude Code CLI 2.1.334: `-p`, `--plugin-dir`, `--max-budget-usd`, `--output-format`   | 2     | Verified       | live-e2e workflow                                                          |
 | actions/upload-artifact v7                                                             | 2     | Verified       |                                                                            |
+| XState 5.33, Zod 4.6, semver 7.8, simple-git 4.1, yaml 2.9                             | 3     | Verified       | `@sprintforge/core`                                                        |
 | Figma, shadcn, Context7, SonarQube, Jira, Linear, GitHub, Postgres, Slack, Notion MCPs | —     | Pending        | Verify in the phase that first needs each                                  |
 | `fastify-type-provider-zod` with Zod 4                                                 | —     | Pending        | Phase 8                                                                    |
 | oasdiff, Schemathesis, Pact, Stryker, Lighthouse CI, axe-core                          | —     | Pending        | Phase 6                                                                    |
@@ -148,3 +149,34 @@ This workspace has no model access, so the Phase 2 "done when" check (`/forge:st
 
 **D-031 Examples are synthetic and generated** (build)
 The PDF and DOCX are built from Markdown sources by `examples/scripts/generate-examples.py` (reportlab and python-docx). Every company and person in them is fictional. The sources contain deliberate gaps and contradictions for gap analysis to find: USD-only vs EU sales, no payment provider, undecided shipping.
+
+## Phase 3: core library (2026-12-03)
+
+**D-032 The path guard hook is built but not enabled** (build)
+`hooks/guard-paths.ts` enforces per-agent write allow-lists:
+
+- QA may write only test folders and sprint reports.
+- The reviewers may write nothing.
+- The writers and designers may write only their own `.forge/` areas.
+
+It reads the calling sub-agent from the hook input field `agent_type`. That field name could not be checked against the current docs this session, because the fetch needed approval while the owner was away. So the hook is unit-tested but **not yet registered** in `hooks/hooks.json`. It will be enabled once the field is verified (the D-028 follow-up).
+
+**D-033 State machine design** (build)
+XState v5 (`packages/core/src/state-machine`):
+
+- **Gates** are compound states: `deciding` either auto-passes, following the mode policy in `gates.ts`, or moves to `awaiting`. G6 never auto-passes.
+- **Autopilot G5** passes only after a green sprint, and only if budget is left.
+- **Cross-cutting states** (BLOCKED, BUDGET_PAUSED, CHANGE_REQUEST) sit outside the main `flow` and return through a deep history state, so a run resumes exactly where it was, including the sprint phase.
+- **Review loops** go back to BUILD; the 3rd "changes requested" blocks the run.
+- **Spend is always counted.** Only spend inside the main flow pauses the run; outside it, the pause happens on the next spend back in the flow.
+
+`state.json` holds a flat description (state, sprintPhase, sprint, status, pendingGate) plus the persisted XState snapshot. Both are tested through a round trip.
+
+**D-034 YAML artifacts are versioned later** (build)
+The artifact store versions Markdown artifacts with front matter. `API_CONTRACT.yaml` is versioned through its `info.version` and will join the store in Phase 6 (contract lock and oasdiff), where its breaking-change rules belong.
+
+**D-035 Ticket ID formats** (build)
+The brief's own example uses `EPIC-03`, so IDs accept two or more digits (`EPIC-03`, `BE-012`). New IDs are still written with three digits.
+
+**D-036 Ordering ties** (build)
+`planOrder` is a topological sort. Among tickets that become ready at the same time, it orders by priority (P0 first), then by how many tickets each one unblocks, then by ID, so plans are deterministic.

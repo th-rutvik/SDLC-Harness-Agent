@@ -1,7 +1,16 @@
 /**
- * @sprintforge/core
- *
- * Placeholder entry point. Implementation lands in build-plan Phase 3
- * (see PROJECT_BRIEF.md §21).
+ * @sprintforge/core — schemas, state machine, versioned artifact store,
+ * ticket store, traceability, agent loader and logs (build-plan Phase 3).
  */
 export const packageName = '@sprintforge/core';
+
+export * from './agents/agent-loader.js';
+export * from './agents/result-validation.js';
+export * from './artifacts/index.js';
+export * from './forge-paths.js';
+export * from './git/git.js';
+export * from './logging/logs.js';
+export * from './schemas/index.js';
+export * from './state-machine/index.js';
+export * from './tickets/index.js';
+export * from './traceability/traceability.js';
