@@ -1,0 +1,9 @@
+{
+  "//": "Hooks run directly with Node's built-in type stripping, so they import .ts files and are never compiled.",
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true
+  },
+  "include": ["**/*.ts"]
+}

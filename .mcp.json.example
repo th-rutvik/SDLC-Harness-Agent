@@ -1,0 +1,18 @@
+{
+  "//": "Copy to .mcp.json in the TARGET project (never commit it). Only servers verified in docs/DECISIONS.md are listed; others are added in the phase that first needs them.",
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": ["@playwright/mcp@latest"]
+    },
+    "chrome-devtools": {
+      "command": "npx",
+      "args": ["-y", "chrome-devtools-mcp@latest"]
+    },
+    "markitdown": {
+      "//": "Microsoft's official server only (PyPI: markitdown-mcp). Optional; needs uv/Python.",
+      "command": "uvx",
+      "args": ["markitdown-mcp"]
+    }
+  }
+}

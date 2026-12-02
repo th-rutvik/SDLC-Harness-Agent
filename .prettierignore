@@ -1,0 +1,8 @@
+dist
+coverage
+.turbo
+node_modules
+pnpm-lock.yaml
+# The brief is supplied by the product owner; keep it byte-for-byte.
+PROJECT_BRIEF.md
+.changeset/*.md
