@@ -6,7 +6,7 @@ Each entry says what was decided, why, and who decided ("owner" = the product ow
 ## Phase 0: kickoff (2026-12-02)
 
 **D-001 Where the harness is built** (owner)
-Built in a cloud workspace and pushed to GitHub `th-rutvik/sprintforge`. One commit and one pull request per build-plan phase.
+Built in a cloud workspace and pushed to GitHub `th-rutvik/SDLC-Harness-Agent` (the owner's chosen repo; the product, plugin and package names stay SprintForge / `forge` / `@sprintforge/*`). One commit and one pull request per build-plan phase.
 
 **D-002 Node.js version** (owner)
 Develop on Node 26 (the Active LTS since October 2026). `engines.node` is `>=24`. CI runs on Node 24 and 26.
