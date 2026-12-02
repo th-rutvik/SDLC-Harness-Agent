@@ -12,6 +12,10 @@ export interface TaskSpec {
   outputs: string[];
   template?: string;
   context?: Record<string, unknown>;
+  /** Folder the agent works in (a ticket worktree); defaults to the project root. */
+  cwd?: string;
+  /** Extra text appended to the prompt (e.g. dev-test or review feedback). */
+  feedback?: string;
 }
 
 export interface DelegateDeps {
@@ -39,6 +43,19 @@ export class EscalationError extends Error {
 const MAX_QUESTION_ROUNDS = 4;
 
 /** The delegation prompt from skills/forge-workflow ("Delegating to an agent"). */
+function answerLines(
+  answers: Readonly<Record<string, string>>,
+  assumed: readonly string[],
+): string[] {
+  if (Object.keys(answers).length === 0 && assumed.length === 0) return [];
+  return [
+    '',
+    '**Answers to your earlier questions:**',
+    ...Object.entries(answers).map(([id, answer]) => `- ${id}: ${answer}`),
+    ...assumed.map((a) => `- ${a}`),
+  ];
+}
+
 export function buildPrompt(
   spec: TaskSpec,
   answers: Readonly<Record<string, string>>,
@@ -57,11 +74,8 @@ export function buildPrompt(
   if (spec.context && Object.keys(spec.context).length > 0) {
     lines.push('', '**Context:**', '```json', JSON.stringify(spec.context, null, 2), '```');
   }
-  if (Object.keys(answers).length > 0 || assumed.length > 0) {
-    lines.push('', '**Answers to your earlier questions:**');
-    for (const [id, answer] of Object.entries(answers)) lines.push(`- ${id}: ${answer}`);
-    for (const a of assumed) lines.push(`- ${a}`);
-  }
+  lines.push(...answerLines(answers, assumed));
+  if (spec.feedback) lines.push('', spec.feedback);
   lines.push(
     '',
     '**Return:** finish with the JSON result described in the forge:agent-result-contract skill.',
@@ -88,7 +102,7 @@ export async function delegate(deps: DelegateDeps, spec: TaskSpec): Promise<Agen
         const run = await deps.runner.run({
           agent,
           prompt: feedback ? `${basePrompt}\n\n${feedback}` : basePrompt,
-          cwd: deps.project.root,
+          cwd: spec.cwd ?? deps.project.root,
           ...(remaining !== null ? { maxBudgetUsd: remaining } : {}),
         });
         await recordRun(

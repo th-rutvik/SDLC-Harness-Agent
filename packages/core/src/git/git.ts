@@ -13,6 +13,7 @@ export interface GitPort {
   log(path: string): Promise<CommitInfo[]>;
   show(commit: string, path: string): Promise<string>;
   head(): Promise<string | null>;
+  currentBranch(): Promise<string>;
   tag(name: string, message: string): Promise<void>;
 }
 
@@ -61,6 +62,11 @@ export class SimpleGitPort implements GitPort {
     } catch {
       return null;
     }
+  }
+
+  /** The checked-out branch (e.g. "main" or "master"). */
+  async currentBranch(): Promise<string> {
+    return (await this.git.revparse(['--abbrev-ref', 'HEAD'])).trim();
   }
 
   async tag(name: string, message: string): Promise<void> {

@@ -65,7 +65,15 @@ async function start(
     aiBudgetUsd: opts.budget ?? 50,
     now: now(),
   });
-  return Orchestrator.start({ root, pluginDir, runner, interaction, intake, now });
+  return Orchestrator.start({
+    root,
+    pluginDir,
+    runner,
+    interaction,
+    intake,
+    now,
+    stopAtSprints: true,
+  });
 }
 
 describe('Phase 5 done-when: start --doc <pdf> --mode checkpoint reaches G4 with green gates', () => {
@@ -137,6 +145,7 @@ describe('modes, pauses and resume', () => {
       runner: fakeTeam(),
       interaction: new ScriptedGates(() => 'approve'),
       now,
+      stopAtSprints: true,
     });
     await resumed.approve();
     const outcome = await resumed.run();

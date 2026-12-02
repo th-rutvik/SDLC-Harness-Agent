@@ -109,7 +109,7 @@ jobs:
         run: |
           PROJECT="$RUNNER_TEMP/project" && mkdir -p "$PROJECT"
           node packages/cli/dist/bin.js --project "$PROJECT" start \
-            --doc "$GITHUB_WORKSPACE/examples/online-store-prd.pdf" --mode checkpoint --budget 15 --yes | tee "$RUNNER_TEMP/out.txt"
+            --doc "$GITHUB_WORKSPACE/examples/online-store-prd.pdf" --mode checkpoint --budget 15 --yes --until roadmap | tee "$RUNNER_TEMP/out.txt"
           grep -q "Roadmap approved" "$RUNNER_TEMP/out.txt"
           for g in G1 G2 G3 G4; do ls "$PROJECT"/.forge/baselines/$g-*.json; done
       - name: Upload .forge for review

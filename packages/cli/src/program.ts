@@ -94,6 +94,7 @@ export function createProgram(deps: CliDeps = defaultDeps()): Command {
     .option('--mode <mode>', 'supervised | checkpoint | autopilot', parseMode)
     .option('--budget <usd>', 'AI budget for the whole run, in US dollars', parseUsd)
     .option('-y, --yes', 'no questions: approve gates the mode allows and log assumptions')
+    .option('--until <point>', 'stop at "roadmap" (before sprints) or run to "release"', 'release')
     .action(
       async (opts: {
         doc?: string[];
@@ -102,6 +103,7 @@ export function createProgram(deps: CliDeps = defaultDeps()): Command {
         mode?: DeliveryMode;
         budget?: number;
         yes?: boolean;
+        until: string;
       }) => {
         requireModelAccess(deps);
         const pluginDir = deps.pluginDir();
@@ -121,6 +123,7 @@ export function createProgram(deps: CliDeps = defaultDeps()): Command {
           interaction: deps.makeInteraction(opts.yes === true),
           intake,
           now: deps.now,
+          stopAtSprints: opts.until === 'roadmap',
         });
         for (const a of assumptions)
           await recordAssumption(forge.project, 'orchestrator', 'intake', a);
@@ -132,7 +135,8 @@ export function createProgram(deps: CliDeps = defaultDeps()): Command {
     .command('resume')
     .description('Continue from .forge/state.json to the next gate.')
     .option('-y, --yes', 'no questions: approve gates the mode allows and log assumptions')
-    .action(async (opts: { yes?: boolean }) => {
+    .option('--until <point>', 'stop at "roadmap" (before sprints) or run to "release"', 'release')
+    .action(async (opts: { yes?: boolean; until: string }) => {
       requireModelAccess(deps);
       const pluginDir = deps.pluginDir();
       const forge = await Orchestrator.resume({
@@ -141,6 +145,7 @@ export function createProgram(deps: CliDeps = defaultDeps()): Command {
         runner: deps.makeRunner(pluginDir),
         interaction: deps.makeInteraction(opts.yes === true),
         now: deps.now,
+        stopAtSprints: opts.until === 'roadmap',
       });
       await finish(deps, await forge.run(), forge.spentUsd);
     });

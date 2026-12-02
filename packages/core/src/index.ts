@@ -14,3 +14,4 @@ export * from './schemas/index.js';
 export * from './state-machine/index.js';
 export * from './tickets/index.js';
 export * from './traceability/traceability.js';
+export * from './quality/quality-gates.js';

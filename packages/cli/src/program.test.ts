@@ -57,7 +57,16 @@ describe('sprintforge CLI', () => {
   });
 
   it('Phase 5 done-when: start --doc <pdf> --mode checkpoint --yes reaches G4 (roadmap approved)', async () => {
-    await cli()('start', '--doc', exampleDoc, '--mode', 'checkpoint', '--yes');
+    await cli()(
+      'start',
+      '--doc',
+      exampleDoc,
+      '--mode',
+      'checkpoint',
+      '--yes',
+      '--until',
+      'roadmap',
+    );
     expect(out.join('\n')).toMatch(/Roadmap approved\. Ready for sprint 0/);
 
     out = [];
@@ -67,14 +76,14 @@ describe('sprintforge CLI', () => {
   }, 60_000);
 
   it('supervised without --yes pauses at G1; approve + resume continues', async () => {
-    await cli()('start', '--doc', exampleDoc, '--mode', 'supervised');
+    await cli()('start', '--doc', exampleDoc, '--mode', 'supervised', '--until', 'roadmap');
     expect(out.join('\n')).toMatch(/Waiting for approval at G1/);
 
     await cli()('approve');
     expect(out.join('\n')).toMatch(/Approved G1\. Next: STACK_PROPOSAL/);
 
     await cli()('mode', 'autopilot');
-    await cli()('resume');
+    await cli()('resume', '--until', 'roadmap');
     expect(out.join('\n')).toMatch(/Roadmap approved/);
   }, 60_000);
 
