@@ -1,0 +1,104 @@
+import { access, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { HeadlessInteraction } from '@sprintforge/orchestrator';
+import { fakeTeam } from '@sprintforge/orchestrator/testing';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+import { modelAccessProblem } from './environment.js';
+import { createProgram, defaultDeps } from './program.js';
+
+const pluginDir = fileURLToPath(new URL('../../../', import.meta.url));
+const exampleDoc = join(pluginDir, 'examples', 'online-store-prd.pdf');
+
+let root: string;
+let out: string[];
+beforeEach(async () => {
+  root = await mkdtemp(join(tmpdir(), 'forge-cli-'));
+  out = [];
+  process.exitCode = undefined;
+});
+afterEach(async () => {
+  await rm(root, { recursive: true, force: true });
+  process.exitCode = undefined;
+});
+
+function cli(overrides: Partial<Parameters<typeof defaultDeps>[0]> = {}) {
+  const program = createProgram(
+    defaultDeps({
+      makeRunner: () => fakeTeam(),
+      makeInteraction: (headless) => new HeadlessInteraction({ approveGates: headless }),
+      checkModelAccess: () => null,
+      pluginDir: () => pluginDir,
+      out: (line) => out.push(line),
+      now: () => new Date('2026-12-03T10:00:00Z'),
+      throwOnExit: true,
+      ...overrides,
+    }),
+  );
+  program.configureOutput({ writeOut: (s) => out.push(s), writeErr: (s) => out.push(s) });
+  return (...args: string[]) =>
+    program.parseAsync(['node', 'sprintforge', '--project', root, ...args]);
+}
+
+describe('sprintforge CLI', () => {
+  it('prints its version', async () => {
+    await expect(cli()('--version')).rejects.toMatchObject({ code: 'commander.version' });
+    expect(out.join('')).toContain('0.0.0');
+  });
+
+  it('refuses to start without model access (never a claude.ai login)', async () => {
+    const run = cli({ checkModelAccess: () => modelAccessProblem({}) });
+    await expect(run('start', '--idea', 'x')).rejects.toThrow(/ANTHROPIC_API_KEY/);
+    expect(modelAccessProblem({ ANTHROPIC_API_KEY: 'sk-test' })).toBeNull();
+    expect(modelAccessProblem({ CLAUDE_CODE_USE_BEDROCK: '1' })).toBeNull();
+  });
+
+  it('Phase 5 done-when: start --doc <pdf> --mode checkpoint --yes reaches G4 (roadmap approved)', async () => {
+    await cli()('start', '--doc', exampleDoc, '--mode', 'checkpoint', '--yes');
+    expect(out.join('\n')).toMatch(/Roadmap approved\. Ready for sprint 0/);
+
+    out = [];
+    await cli()('status');
+    expect(out[0]).toMatch(/^State: SPRINT › PLANNING\s+Mode: checkpoint/);
+    expect(out[2]).toMatch(/^Spent: \$0\.08 of \$50 \(ok\)/);
+  }, 60_000);
+
+  it('supervised without --yes pauses at G1; approve + resume continues', async () => {
+    await cli()('start', '--doc', exampleDoc, '--mode', 'supervised');
+    expect(out.join('\n')).toMatch(/Waiting for approval at G1/);
+
+    await cli()('approve');
+    expect(out.join('\n')).toMatch(/Approved G1\. Next: STACK_PROPOSAL/);
+
+    await cli()('mode', 'autopilot');
+    await cli()('resume');
+    expect(out.join('\n')).toMatch(/Roadmap approved/);
+  }, 60_000);
+
+  it('logs intake defaults as assumptions', async () => {
+    await cli()('start', '--idea', 'A habit tracker', '--yes');
+    const assumptions = await readFile(join(root, '.forge/ASSUMPTIONS.md'), 'utf8');
+    expect(assumptions).toMatch(/orchestrator intake: delivery mode not given → supervised/);
+  }, 60_000);
+
+  it('sets the budget', async () => {
+    await cli()('start', '--doc', exampleDoc, '--mode', 'supervised');
+    await cli()('budget', '75');
+    expect(out.at(-1)).toMatch(/^Budget is now \$75\./);
+  }, 60_000);
+
+  it('parse converts documents into .forge/docs/source', async () => {
+    await cli()('parse', join(pluginDir, 'examples', 'event-booking-kickoff.pptx'));
+    expect(out[0]).toMatch(/event-booking-kickoff\.pptx\.md\s+\(pptx, jszip\+fast-xml-parser\)/);
+    await access(join(root, '.forge/docs/source/manifest.json'));
+  }, 60_000);
+
+  it('rejects an invalid mode', async () => {
+    await expect(cli()('start', '--idea', 'x', '--mode', 'yolo')).rejects.toMatchObject({
+      code: 'commander.invalidArgument',
+    });
+  });
+});

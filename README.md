@@ -2,7 +2,7 @@
 
 A multi-agent Agile delivery harness for Claude. You describe what you want to build, and an Orchestrator runs specialist agents the way a real team works: intake, PRD, architecture, backlog, sprints with review and QA, demo and release. Every artifact is versioned.
 
-> **Status: Phase 4 of 10.** The Claude Code plugin works (16 agents, 17 `/forge:*` commands, 33 skills, templates, `react-vite` and `express` packs), and `@sprintforge/core` provides the schemas, state machine, versioned artifact store with baselines, ticket store, traceability, agent loader and logs. `@sprintforge/parsers` converts PDF, DOCX, XLSX, CSV, PPTX, images (offline OCR) and HTML into Markdown for the document-analyst. The CLI, sprint engine and dashboard arrive in later phases. See `PROJECT_BRIEF.md` §21 for the build plan and `docs/DECISIONS.md` for decisions made so far.
+> **Status: Phase 5 of 10.** The Claude Code plugin works (16 agents, 17 `/forge:*` commands, 33 skills, templates, `react-vite` and `express` packs), and `@sprintforge/core` provides the schemas, state machine, versioned artifact store with baselines, ticket store, traceability, agent loader and logs. `@sprintforge/parsers` converts PDF, DOCX, XLSX, CSV, PPTX, images (offline OCR) and HTML into Markdown for the document-analyst. `@sprintforge/orchestrator` runs the agents through the Claude Agent SDK, and the `sprintforge` CLI (`start`, `resume`, `approve`, `status`, `mode`, `budget`, `parse`) takes a project from intake to an approved roadmap. The sprint engine and dashboard arrive in later phases. See `PROJECT_BRIEF.md` §21 for the build plan and `docs/DECISIONS.md` for decisions made so far.
 
 ## Use it in Claude Code
 

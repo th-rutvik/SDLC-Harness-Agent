@@ -114,6 +114,8 @@ The owner's updated `PROJECT_BRIEF.md` did not arrive with the Phase 1 request, 
 | unpdf 2.2, mammoth 1.13, turndown 7.2, @joplin/turndown-plugin-gfm 1.0.71, jszip 3.10, fast-xml-parser 5.12, papaparse 5.7, tesseract.js 7.0 (+ @tesseract.js-data/eng 1.0) | 4     | Verified            | `@sprintforge/parsers`; all examples convert                               |
 | SheetJS `xlsx` (npm)                                                                                                                                                        | 4     | Rejected            | Stale 0.18.5 on npm with CVEs; CDN not reachable (D-037)                   |
 | MarkItDown CLI                                                                                                                                                              | 4     | Verified (optional) | Installed in the dev workspace; used when `preferMarkItDown`               |
+| @anthropic-ai/claude-agent-sdk 0.3.334 (`query`, `Options`, result message fields)                                                                                          | 5     | Verified            | From installed type definitions                                            |
+| commander 15.1, @clack/prompts 1.9, picocolors 1.1                                                                                                                          | 5     | Verified            | `@sprintforge/cli`                                                         |
 | Figma, shadcn, Context7, SonarQube, Jira, Linear, GitHub, Postgres, Slack, Notion MCPs                                                                                      | —     | Pending             | Verify in the phase that first needs each                                  |
 | `fastify-type-provider-zod` with Zod 4                                                                                                                                      | —     | Pending             | Phase 8                                                                    |
 | oasdiff, Schemathesis, Pact, Stryker, Lighthouse CI, axe-core                                                                                                               | —     | Pending             | Phase 6                                                                    |
@@ -208,3 +210,35 @@ MarkItDown is optional (`preferMarkItDown`). It uses the `markitdown` CLI when i
 
 - **Deterministic:** golden-content tests convert every example (PDF, DOCX, XLSX, PPTX, PNG and Markdown).
 - **Live, gated on the secret:** the `document-analyst` job in `live-e2e.yml` runs the agent on each example. `scripts/live/check-extract.ts` then checks the extract and the gap report. It requires a minimum requirement count, valid IDs and sources, and that the gaps planted in each source are found.
+
+## Phase 5: orchestrator and CLI (2026-12-03)
+
+**D-040 Agent SDK runtime** (build; verified from the installed `@anthropic-ai/claude-agent-sdk` 0.3.334 types)
+Each specialist runs as its own `query()`:
+
+- **System prompt:** Claude Code's preset with the agent definition appended (`systemPrompt: {type:'preset', preset:'claude_code', append}`).
+- **Tools and model:** the agent's `tools` become `allowedTools`, along with its `disallowedTools` and `model`.
+- **Permissions and plugin:** `permissionMode: 'acceptEdits'`, and the plugin is loaded (`plugins: [{type:'local', path}]`), so `forge:*` skills and the guard hooks apply.
+- **Budget:** a per-run `maxBudgetUsd` set to the budget that's left.
+
+Cost comes from `total_cost_usd`, and tokens from `modelUsage`. The Orchestrator itself is TypeScript (`Orchestrator` in `packages/orchestrator`), driving the Phase 3 state machine.
+
+**D-041 Gates in the runtime** (build)
+
+- Gates that pause in the current mode ask the `Interaction`: terminal prompts, or headless.
+- **Headless runs** (CI, `--yes`) approve only the gates the mode would pause at, and never G6.
+- **Auto-passed gates** (for example G2 and G4 in checkpoint mode) still freeze a baseline and log `decision: auto_approved`, so every gate leaves a trace.
+- **Unanswered agent questions** become `ASSUMPTIONS.md` entries, and the answers or assumptions are sent back to the agent.
+- **Escalation:** invalid agent output is retried twice, then the run goes BLOCKED.
+- **Budget:** each run's spend is sent to the machine as USAGE.
+
+**D-042 CLI** (build)
+`sprintforge start | resume | approve | status | mode | budget | parse`, built with Commander 15, @clack/prompts 1.9 and picocolors.
+
+- It refuses to run agents without `ANTHROPIC_API_KEY`, or Bedrock or Vertex settings (D-010).
+- It finds the plugin through `SPRINTFORGE_PLUGIN_DIR` or the monorepo root. Bundling the plugin into the npm package is a Phase 10 publishing task.
+
+**D-043 Phase 5 checks** (build)
+
+- **Deterministic:** a scripted team of fake agents (`@sprintforge/orchestrator/testing`) writes valid artifacts. Both the pipeline and the CLI then prove that `start --doc <pdf> --mode checkpoint --yes` reaches G4: four baselines, G2 and G4 auto-approved, roadmap approved. Tests also cover supervised pause and resume, autopilot, request changes, questions becoming assumptions, escalation after 3 attempts, and the budget pause.
+- **Live, gated on the secret:** the `cli-to-g4` job in `live-e2e.yml` runs the real CLI against the example PDF with a $15 cap.
