@@ -22,6 +22,7 @@ import {
 import { EscalationError, type DelegateDeps } from './delegate.js';
 import { gateSummary } from './gate-summary.js';
 import type { Interaction } from './interaction.js';
+import { finishRelease } from './release.js';
 import { initProject, openProject, readJsonFile, writeJsonFile, type Project } from './project.js';
 import type { AgentRunner } from './runner/types.js';
 import type { SprintContext } from './sprint/context.js';
@@ -124,10 +125,10 @@ export class Orchestrator {
     const gate = this.state.pendingGate;
     if (!gate) throw new Error(`Nothing to approve: state is ${this.state.state}`);
     await this.freeze(gate);
-    await this.transition({ type: 'APPROVE' }, `${gate} approved`, by, {
-      gate,
-      decision: 'approved',
-    });
+    // G6: tag (and merge a hotfix) first, so a failure leaves the gate waiting.
+    const tag = gate === 'G6' ? await finishRelease(this.project) : null;
+    const summary = tag ? `${gate} approved; ${tag} tagged` : `${gate} approved`;
+    await this.transition({ type: 'APPROVE' }, summary, by, { gate, decision: 'approved' });
   }
 
   /** Sets a new run budget (`/forge:budget`); resumes a budget pause if money is left. */

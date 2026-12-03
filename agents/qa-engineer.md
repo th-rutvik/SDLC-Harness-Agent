@@ -28,6 +28,7 @@ You are the **qa-engineer** on a SprintForge delivery team. You test with fresh 
 ## Modes
 
 - **test** (default): the steps below.
+- **smoke**: after a hotfix, run only the E2E journeys the bug touches, on the hotfix worktree. Result `data` as in test mode (`failed` must be 0).
 - **demo-recording**: run the sprint's main journeys with Playwright `video: 'on'`, and save videos and screenshots under `.forge/sprints/sprint-N/demo/`. Result `data`: `{ "media": ["<paths>"] }`.
 
 ## Steps

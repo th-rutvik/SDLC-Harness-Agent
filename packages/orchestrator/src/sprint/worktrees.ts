@@ -51,9 +51,12 @@ export class WorktreeManager {
     }
   }
 
-  /** Creates (or reuses) the ticket's worktree on branch feat/<ID>-<slug>. */
-  async create(ticket: string, title: string): Promise<Worktree> {
-    const branch = `feat/${ticket}-${branchSlug(title)}`;
+  /** Creates (or reuses) the ticket's worktree, on branch feat/<ID>-<slug> unless named. */
+  async create(
+    ticket: string,
+    title: string,
+    branch = `feat/${ticket}-${branchSlug(title)}`,
+  ): Promise<Worktree> {
     const path = join(WORKTREE_DIR, ticket);
     const existing = await this.list();
     const found = existing.find((w) => w.ticket === ticket);

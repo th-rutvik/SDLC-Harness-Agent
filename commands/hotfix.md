@@ -7,11 +7,11 @@ argument-hint: '"<bug description>"'
 
 Bug: `$ARGUMENTS`
 
-1. Load the `forge:forge-workflow` skill. The state must be `MAINTENANCE`.
-2. Create a `BUG-NNN` ticket (P0 or P1) with steps to reproduce and the expected vs actual behavior.
-3. Create the branch `hotfix/BUG-NNN-<slug>` from the latest release tag.
-4. Start the owning developer agent. **Write a failing test first**, then the fix.
-5. Start `forge:code-reviewer`, which gets the diff and the ticket only.
-6. Start `forge:qa-engineer` for a smoke run of the affected journeys.
-7. Start `forge:release-manager` (`hotfix`) to prepare the PATCH release. **A person approves G6**, even for a hotfix.
-8. Merge the fix back into the main branch.
+1. Load the `forge:forge-workflow` skill. The state must be `MAINTENANCE` (a release was approved at G6 and tagged).
+2. Run `sprintforge hotfix "<bug description>"`. It:
+   - creates a `BUG-NNN` ticket (P0) and the branch `hotfix/BUG-NNN-<slug>` from the latest `v<semver>` tag, in its own worktree;
+   - starts the owning developer agent (**failing test first**, then the fix), then lint, typecheck, test and build, with up to 2 fix attempts;
+   - starts `forge:code-reviewer` with the diff and the ticket only, then `forge:qa-engineer` (`smoke`);
+   - starts `forge:release-manager` (`hotfix`) for the PATCH release notes, and stops at **G6**.
+3. Show the user the G6 summary. **A person approves G6**, even for a hotfix: `sprintforge approve`. That tags `v<patch>` on the hotfix branch, merges it back into the main branch, and closes the bug.
+4. If the command reports `blocked`, show the reason and ask the user how to proceed.
