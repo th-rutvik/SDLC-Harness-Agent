@@ -32,9 +32,17 @@ export {
   analyzeChange,
   applyChange,
   autopilotDecision,
+  closeDeliveredChanges,
   decideProposedChange,
   runChangeRequest,
   type ChangeDecision,
   type ChangeOutcome,
 } from './changes.js';
 export { rollback, type RollbackResult } from './rollback.js';
+export { runHotfix, nextPatch, type HotfixOptions, type HotfixOutcome } from './hotfix.js';
+export {
+  finishRelease,
+  latestReleaseTag,
+  readPendingRelease,
+  type PendingRelease,
+} from './release.js';

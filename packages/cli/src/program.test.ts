@@ -160,6 +160,11 @@ describe('sprintforge CLI', () => {
     expect(git('branch', '--show-current').trim()).toBe('main');
   });
 
+  it('hotfix needs a released project', async () => {
+    await cli()('start', '--doc', exampleDoc, '--mode', 'supervised');
+    await expect(cli()('hotfix', 'Checkout is broken')).rejects.toThrow(/released project/);
+  }, 120_000);
+
   it('rejects an invalid mode', async () => {
     await expect(cli()('start', '--idea', 'x', '--mode', 'yolo')).rejects.toMatchObject({
       code: 'commander.invalidArgument',

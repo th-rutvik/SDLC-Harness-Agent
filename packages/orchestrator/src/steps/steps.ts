@@ -5,6 +5,7 @@ import { forgePaths } from '@sprintforge/core';
 import { prepareSources } from '@sprintforge/parsers';
 
 import { delegate, EscalationError, type DelegateDeps } from '../delegate.js';
+import { releasePrep } from '../release.js';
 import { docs, template } from './paths.js';
 import { setupToolchain } from './tool-setup.js';
 
@@ -183,4 +184,5 @@ export const STEPS: Readonly<Record<string, Step>> = {
   TOOL_SETUP: toolSetup,
   ARCHITECTURE: architecture,
   BACKLOG: backlog,
+  RELEASE_PREP: releasePrep,
 };

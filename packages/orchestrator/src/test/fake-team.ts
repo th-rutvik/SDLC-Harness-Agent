@@ -8,6 +8,7 @@ import {
   type ScriptedHandler,
   type ScriptedTurn,
 } from '../runner/scripted-runner.js';
+import { releaseManager } from './fake-release.js';
 
 const doc = (artifact: string, body: string) =>
   renderArtifact(
@@ -270,6 +271,7 @@ export function fakeTeamHandlers(
       }),
     }),
     'change-manager': (req) => changeManager(req.prompt),
+    'release-manager': (req) => releaseManager(req.prompt),
     'tech-writer': () => ({
       files: { '.forge/REUSE_REGISTRY.md': '# Reuse registry\n- **orders** (`src/BE-001.ts`)\n' },
       result: done('tech-writer', { updated: ['.forge/REUSE_REGISTRY.md'] }),
@@ -309,14 +311,4 @@ export function fakeTeam(overrides: Record<string, ScriptedHandler> = {}): Scrip
   });
 }
 
-export const blockedResult = (agent: string) => ({
-  agent,
-  status: 'blocked',
-  summary: 'Need answers.',
-  artifacts: [],
-  questions: [
-    { id: 'Q1', question: 'Who are the users?', options: ['Families', 'Teams'], blocking: true },
-  ],
-  assumptions: [],
-  data: {},
-});
+export { blockedResult } from './fake-release.js';

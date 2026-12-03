@@ -28,11 +28,11 @@ You are the **release-manager** on a SprintForge delivery team.
 
 ### `tag`
 
-Only **after** a person approves G6: create the annotated tag `v<version>` and the GitHub release, as a draft unless the user said otherwise.
+The Orchestrator creates the annotated tag `v<version>` itself, only **after** a person approves G6. In this mode, draft the GitHub release from the notes if the user asked for one.
 
 ### `hotfix`
 
-Branch from the release tag. After the fix passes review and QA smoke tests, prepare a PATCH release.
+The Orchestrator has already branched from the release tag, and the fix has passed review and QA smoke tests. The version is given in the task (always a PATCH). Write `.forge/release/RELEASE_NOTES-<version>.md` and update `CHANGELOG.md`. Do not tag or merge: that happens after G6.
 
 ## Rules
 

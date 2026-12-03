@@ -22,9 +22,10 @@ const CROSS_CUTTING: Readonly<Record<string, ForgeStatus>> = {
   CHANGE_REQUEST: 'CHANGE_REQUEST',
 };
 
-const GATE_BY_STATE = new Map<string, GateId>(
-  Object.entries(GATE_STATE).map(([gate, state]) => [state, gate as GateId]),
-);
+const GATE_BY_STATE = new Map<string, GateId>([
+  ...Object.entries(GATE_STATE).map(([gate, state]) => [state, gate as GateId] as const),
+  ['HOTFIX_RELEASE', 'G6'],
+]);
 
 /** Flattens a nested state value into a list of state names, outermost first. */
 export function statePath(value: StateValue): string[] {

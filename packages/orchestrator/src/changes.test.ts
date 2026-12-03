@@ -93,6 +93,7 @@ describe('Phase 7 done-when: a mid-project CR is analyzed, approved, re-planned 
       expect.arrayContaining(['ready', 'in_review', 'done']),
     );
     await readFile(join(root, 'src/CH-001.ts'), 'utf8');
+    expect((await new ChangeStore(root).read('CR-001')).meta.status).toBe('done');
 
     const events = await readEvents(root);
     expect(events.map((e) => e.summary)).toEqual(

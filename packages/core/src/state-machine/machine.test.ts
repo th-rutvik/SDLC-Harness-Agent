@@ -105,10 +105,14 @@ describe('forge state machine: main flow (supervised)', () => {
     send(runSprintToRetro(a), { type: 'SPRINT_RESULT', green: true }, 'APPROVE');
     expect(where(a)).toMatchObject({ state: 'SPRINT', sprint: 1, sprintPhase: 'PLANNING' });
     send(runSprintToRetro(a), { type: 'SPRINT_RESULT', green: true }, 'APPROVE');
+    expect(where(a)).toMatchObject({ state: 'RELEASE_PREP', pendingGate: null });
+    send(a, 'NEXT');
     expect(where(a)).toMatchObject({ state: 'RELEASE', pendingGate: 'G6' });
     send(a, 'APPROVE');
     expect(where(a).state).toBe('MAINTENANCE');
     send(a, 'HOTFIX');
+    expect(where(a)).toMatchObject({ state: 'HOTFIX_RELEASE', pendingGate: 'G6' });
+    send(a, 'APPROVE');
     expect(where(a).state).toBe('MAINTENANCE');
   });
 
@@ -168,7 +172,7 @@ describe('forge state machine: modes and gates', () => {
   it('autopilot continues past green sprints but always stops at G6', () => {
     const a = send(start({ mode: 'autopilot' }), { type: 'SET_PLAN', totalSprints: 1 });
     send(a, 'NEXT', 'NEXT', 'NEXT', 'NEXT', 'NEXT', 'NEXT');
-    send(runSprintToRetro(a), { type: 'SPRINT_RESULT', green: true });
+    send(runSprintToRetro(a), { type: 'SPRINT_RESULT', green: true }, 'NEXT');
     expect(where(a)).toMatchObject({ state: 'RELEASE', pendingGate: 'G6' });
   });
 

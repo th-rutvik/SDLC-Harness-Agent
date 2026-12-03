@@ -5,6 +5,7 @@ import {
   forgePaths,
   type AgentResult,
   type ChangeRequestMeta,
+  type Ticket,
 } from '@sprintforge/core';
 
 import { delegate, type DelegateDeps } from './delegate.js';
@@ -223,4 +224,24 @@ async function decideChange(
     classification: meta.classification,
     staleTickets: stale,
   };
+}
+
+/**
+ * Closes approved CRs whose tickets are all done (§13.2: approved → done).
+ * A CR with no tickets yet stays approved. Returns the closed CR ids.
+ */
+export async function closeDeliveredChanges(
+  root: string,
+  tickets: readonly Ticket[],
+): Promise<string[]> {
+  const store = new ChangeStore(root);
+  const closed: string[] = [];
+  for (const cr of await store.list()) {
+    if (cr.status !== 'approved') continue;
+    const linked = tickets.filter((t) => t.changeRequest === cr.id);
+    if (linked.length === 0 || linked.some((t) => t.status !== 'done')) continue;
+    await store.update(cr.id, { status: 'done' });
+    closed.push(cr.id);
+  }
+  return closed;
 }

@@ -11,6 +11,7 @@ import {
 } from '@sprintforge/core';
 import { simpleGit } from 'simple-git';
 
+import { closeDeliveredChanges } from '../changes.js';
 import { delegate } from '../delegate.js';
 import { docs } from '../steps/paths.js';
 import { abs, next, sprintTickets, type SprintContext, type SprintStep } from './context.js';
@@ -168,7 +169,11 @@ export const qa: SprintStep = async (ctx) => {
   for (const t of (await sprintTickets(ctx)).filter((x) => x.status === 'in_qa')) {
     await ctx.deps.project.tickets.transition(t.id, 'done', 'qa-engineer', 'QA passed');
   }
-  return next('QA passed');
+  const closed = await closeDeliveredChanges(
+    ctx.deps.project.root,
+    await ctx.deps.project.tickets.list(),
+  );
+  return next(closed.length > 0 ? `QA passed; ${closed.join(', ')} done` : 'QA passed');
 };
 
 /** DEMO (§15.9): the product-manager checks acceptance per story and writes demo.md. */

@@ -323,3 +323,11 @@ Proof: the deterministic Phase 7 done-when test runs "add a role-based admin are
 - Never resets, force-pushes or rewrites history; the user returns to their branch and reviews the rollback branch before merging.
 
 `/forge:rollback` now calls this command after the user confirms the reason. `/forge:hotfix` and closing CRs as `done` remain open (D-049).
+
+**D-051 Releases and hotfixes.**
+
+- A new `RELEASE_PREP` state runs before G6: the release-manager (`prepare`) chooses the version, writes notes and runs the checklist; `.forge/release/pending.json` records what G6 will release.
+- Approving G6 makes the Orchestrator (not an agent) create the annotated tag `v<version>`, before the gate transition, so a failed tag leaves G6 waiting. It never pushes.
+- `sprintforge hotfix "<bug>"` (`/forge:hotfix`) only works in `MAINTENANCE`: it creates `BUG-NNN`, branches `hotfix/BUG-NNN-<slug>` from the latest `v*` tag in a worktree, runs the developer (test first), dev-test with 2 fix attempts, a fresh-context review and a QA smoke run, then has the release-manager write PATCH notes. The version is computed in code (next patch).
+- The machine goes `MAINTENANCE → HOTFIX_RELEASE` (G6, never auto-passed). Approving it tags the hotfix branch, merges it back with `--no-ff`, closes the bug and removes the worktree.
+- Approved CRs close as `done` when QA passes the last of their tickets (`closeDeliveredChanges`). This finishes Phase 7.

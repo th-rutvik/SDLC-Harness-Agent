@@ -16,6 +16,7 @@ import {
   Orchestrator,
   rollback,
   runChangeRequest,
+  runHotfix,
   type ChangeDecision,
   type ChangeOutcome,
 } from '@sprintforge/orchestrator';
@@ -102,6 +103,20 @@ function printOutcome(deps: CliDeps, outcome: ChangeOutcome): void {
 }
 
 export function addChangeCommands(program: Command, deps: CliDeps, root: () => string): void {
+  program
+    .command('hotfix <bug>')
+    .description('Fast-path fix from the latest release tag; waits at G6 for a PATCH release.')
+    .action(async (bug: string) => {
+      const forge = await resumeForge(deps, root());
+      const outcome = await runHotfix(forge, bug);
+      if (outcome.status === 'blocked') {
+        deps.out(`${outcome.ticket} blocked: ${outcome.reason}`);
+        process.exitCode = 1;
+        return;
+      }
+      deps.out(`${outcome.ticket} fixed on ${outcome.branch}; v${outcome.version} is ready.`);
+      deps.out('A person approves the release with: sprintforge approve');
+    });
   program
     .command('rollback <target>')
     .description('Restore a sprint tag or baseline on a new branch (never rewrites history).')
