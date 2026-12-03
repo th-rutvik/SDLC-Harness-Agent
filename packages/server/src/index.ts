@@ -1,7 +1,16 @@
 /**
- * @sprintforge/server
- *
- * Placeholder entry point. Implementation lands in build-plan Phase 8
- * (see PROJECT_BRIEF.md §21).
+ * @sprintforge/server — Fastify API, live event stream and Slack approvals (§20.1).
  */
 export const packageName = '@sprintforge/server';
+
+export { buildServer, type ServerOptions } from './app.js';
+export { streamEvents, type StreamOptions } from './events-stream.js';
+export { NotFoundError, safePath } from './read-model.js';
+export { StartBodySchema, uploadName } from './routes/control-routes.js';
+export {
+  ConflictError,
+  RunControl,
+  type GateListener,
+  type RunControlOptions,
+  type RunStatus,
+} from './run-control.js';

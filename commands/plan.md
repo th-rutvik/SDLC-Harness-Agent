@@ -16,5 +16,4 @@ Arguments: `$ARGUMENTS`
    - The dependency graph has no cycles.
    - Every Must FR is covered.
    - Every sprint is within capacity.
-   - `TRACEABILITY.json` is updated.
 5. **Go to `ROADMAP_REVIEW` (G4).** Show the gate summary, and follow the mode for pausing.

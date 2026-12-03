@@ -38,7 +38,8 @@ export type RunOutcome =
   | { status: 'reached_sprint'; sprint: number }
   | { status: 'blocked'; reason: string }
   | { status: 'budget_paused'; spentUsd: number }
-  | { status: 'maintenance' };
+  | { status: 'maintenance' }
+  | { status: 'paused' };
 
 export interface OrchestratorOptions {
   root: string;
@@ -111,13 +112,26 @@ export class Orchestrator {
 
   /** Runs states until something needs a person, the budget runs out, or sprints begin. */
   async run(): Promise<RunOutcome> {
+    this.pauseRequested = false;
     for (;;) {
+      if (this.isPauseRequested()) return { status: 'paused' };
       const stop = await this.handleStops();
       if (stop === 'again') continue;
       if (stop) return stop;
       const outcome = await this.runCurrentStep();
       if (outcome) return outcome;
     }
+  }
+
+  private pauseRequested = false;
+
+  /** Asks a running `run()` to stop after the current step (dashboard "Pause"). */
+  requestPause(): void {
+    this.pauseRequested = true;
+  }
+
+  private isPauseRequested(): boolean {
+    return this.pauseRequested;
   }
 
   /** Approves the pending gate (also used by `sprintforge approve`). */

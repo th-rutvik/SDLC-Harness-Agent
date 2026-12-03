@@ -20,7 +20,13 @@ export {
   type Question,
 } from './interaction.js';
 export { Orchestrator, type OrchestratorOptions, type RunOutcome } from './pipeline.js';
-export { initProject, openProject, recordAssumption, type Project } from './project.js';
+export {
+  initProject,
+  openProject,
+  recordAssumption,
+  writeJsonFile,
+  type Project,
+} from './project.js';
 export {
   ScriptedRunner,
   type ScriptedHandler,
@@ -46,3 +52,7 @@ export {
   readPendingRelease,
   type PendingRelease,
 } from './release.js';
+export type { CommandRunner } from './sprint/dev-test.js';
+export { loadSprintRun, sprintDir, type SprintRun } from './sprint/sprint-run.js';
+export { readConfig } from './project.js';
+export { computeTraceability, QaTestsSchema, writeTraceability } from './trace.js';

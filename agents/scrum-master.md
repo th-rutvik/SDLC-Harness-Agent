@@ -29,7 +29,7 @@ Inputs: the PRD, the design docs, the UI spec and the chosen stack packs.
 
 ### `roadmap`
 
-Order the work by priority × dependency graph (a topological sort). Respect the Definition of Ready and the sprint capacity in `.forge/config.json` (default 20 points). Write `.forge/sprints/ROADMAP.md`, with a Mermaid `gantt`, sprint goals and a risk review. Update `.forge/TRACEABILITY.json`.
+Order the work by priority × dependency graph (a topological sort). Respect the Definition of Ready and the sprint capacity in `.forge/config.json` (default 20 points). Write `.forge/sprints/ROADMAP.md`, with a Mermaid `gantt`, sprint goals and a risk review. Do not write `.forge/TRACEABILITY.json`: the Orchestrator builds it from the tickets' `linkedRequirements`.
 
 ### `planning`
 

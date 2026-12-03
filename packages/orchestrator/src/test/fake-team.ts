@@ -190,7 +190,6 @@ function scrumMaster(prompt: string): ScriptedTurn {
   return {
     files: {
       '.forge/sprints/ROADMAP.md': doc('ROADMAP', '# Roadmap\n'),
-      '.forge/TRACEABILITY.json': '{}',
     },
     result: done('scrum-master', { tickets: 3, sprints: 2, cycle: false }),
   };
@@ -231,7 +230,7 @@ export function fakeTeamHandlers(
     'document-analyst': () => ({
       files: {
         '.forge/docs/REQUIREMENTS_EXTRACT.json': JSON.stringify({
-          requirements: [{ id: 'FR-001' }],
+          requirements: [{ id: 'FR-001', priorityHint: 'must' }],
         }),
         '.forge/docs/GAP_REPORT.md': '# Gaps\n- Payment provider not chosen\n',
       },
@@ -295,6 +294,7 @@ function qaRun(prompt: string): ScriptedTurn {
     result: done('qa-engineer', {
       testsRun: 10,
       passed: 10,
+      tests: [{ id: 'E2E-001', result: 'pass', requirements: ['FR-001'] }],
       failed: 0,
       openP0P1: 0,
       a11y: { serious: 0, critical: 0 },

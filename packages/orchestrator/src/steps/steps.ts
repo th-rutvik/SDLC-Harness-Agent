@@ -6,6 +6,7 @@ import { prepareSources } from '@sprintforge/parsers';
 
 import { delegate, EscalationError, type DelegateDeps } from '../delegate.js';
 import { releasePrep } from '../release.js';
+import { writeTraceability } from '../trace.js';
 import { docs, template } from './paths.js';
 import { setupToolchain } from './tool-setup.js';
 
@@ -162,11 +163,12 @@ const backlog: Step = async (deps) => {
   const roadmap = await delegate(deps, {
     agent: 'scrum-master',
     mode: 'roadmap',
-    task: 'Order the tickets into sprints and write the roadmap and traceability.',
+    task: 'Order the tickets into sprints and write the roadmap.',
     inputs: [...inputs, `${forgePaths.tickets}/`],
-    outputs: [docs.roadmap, forgePaths.traceability],
+    outputs: [docs.roadmap],
   });
   await requireFiles(deps, 'scrum-master', [docs.roadmap]);
+  await writeTraceability(deps.project.root, deps.project.now());
   const tickets = await deps.project.tickets.list();
   if (tickets.length === 0) throw new EscalationError('scrum-master', ['no tickets were written']);
   const sprints = Number(roadmap.data.sprints ?? 0);

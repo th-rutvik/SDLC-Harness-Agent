@@ -37,7 +37,7 @@ export async function writeJsonFile(path: string, value: unknown): Promise<void>
   await writeFile(path, `${JSON.stringify(value, null, 2)}\n`);
 }
 
-async function readConfig(root: string): Promise<ForgeConfig> {
+export async function readConfig(root: string): Promise<ForgeConfig> {
   try {
     return ForgeConfigSchema.parse(await readJsonFile(join(root, forgePaths.config)));
   } catch {
