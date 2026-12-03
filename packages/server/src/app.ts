@@ -17,6 +17,7 @@ import { NotFoundError } from './read-model.js';
 import { controlRoutes } from './routes/control-routes.js';
 import { projectRoutes } from './routes/project-routes.js';
 import { ConflictError, type RunControl } from './run-control.js';
+import { SlackIntegration, type SlackOptions } from './slack/slack.js';
 
 export interface ServerOptions {
   control: RunControl;
@@ -26,8 +27,8 @@ export interface ServerOptions {
   token?: string;
   stream?: Partial<StreamOptions>;
   logger?: boolean;
-  /** Extra routes under `/api` (the Slack integration registers here). */
-  plugins?: ((app: FastifyInstance) => Promise<void>)[];
+  /** Slack approvals and sprint summaries (Socket Mode, or HTTP at POST /slack/events). */
+  slack?: SlackOptions;
 }
 
 function sameSecret(a: string, b: string): boolean {
@@ -82,11 +83,17 @@ export async function buildServer(options: ServerOptions): Promise<FastifyInstan
         });
       await api.register(projectRoutes(options.control));
       await api.register(controlRoutes(options.control, stream));
-      for (const plugin of options.plugins ?? []) await plugin(api);
       api.get('/openapi.json', { schema: { hide: true } }, () => app.swagger());
     },
     { prefix: '/api' },
   );
+
+  if (options.slack) {
+    // Outside /api: Slack requests carry a Slack signature, not the dashboard token.
+    const slack = new SlackIntegration(options.control, options.slack);
+    await slack.start(app);
+    app.addHook('onClose', () => slack.stop());
+  }
 
   if (options.dashboardDir && existsSync(options.dashboardDir)) {
     await app.register(fastifyStatic, { root: options.dashboardDir, wildcard: false });

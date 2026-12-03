@@ -353,3 +353,13 @@ Proof: the deterministic Phase 7 done-when test runs "add a role-based admin are
 - The G6 summary now lists approved CRs and tickets that the release would ship without.
 - `sprintforge serve --demo` runs the scripted team (no model calls, dev-test commands skipped) so the dashboard can be tried without an API key. `scripts/e2e/dashboard_e2e.py` (Python Playwright) drives it: wizard → every gate approved from the inbox → a change requested at G6 → all ten screens, failing on any console error or failed request. It passed locally with Chrome; it is not in CI yet.
 - Fix: `@sprintforge/server` had the orchestrator in devDependencies (from Phase 8a), so tsup bundled it and its CommonJS parsers, and `sprintforge serve` crashed at start. It is a dependency again.
+
+**D-054 Slack approvals (Phase 8, part c).** `@slack/bolt` 5.1.0 inside `@sprintforge/server` (setup in `docs/slack.md`):
+
+- **Socket Mode by default** (`SLACK_APP_TOKEN`): `sprintforge serve` usually runs on a laptop, where Slack cannot reach an HTTP endpoint. **HTTP mode** (`SLACK_SIGNING_SECRET`) uses a small Bolt receiver mounted on Fastify at `POST /slack/events`. It checks the Slack signature (`isValidSlackRequest`, 5-minute window) and sits outside `/api`, so it does not need the dashboard token.
+- Bolt gets its own `authorize` returning the bot token, so it never calls `auth.test` per request (that call is what hung the first test run here).
+- When a gate waits, the run controller's gate listener posts a message with Approve / Request changes buttons (plus "Open dashboard"). Approve calls the same `RunControl.approve` as the dashboard. Request changes opens a form whose answer becomes a change request applied now (as in D-052). The buttons are then replaced by who decided.
+- `SLACK_APPROVERS` (or `integrations.slack.approvers`) limits who can decide; others get a private refusal. Decisions are logged as `slack:<user>`.
+- Sprint summaries: the integration watches the event log for "sprint N green / not green" after RETRO and posts the summary with the sprint's quality-gates table, so autopilot runs (where G5 passes by itself) still report each sprint.
+- Tokens come only from the environment; the channel and approvers may also be in `.forge/config.json`.
+- Phase 8 "done when": a whole supervised project is approved gate by gate through the API (server test), through the dashboard in a real browser (`scripts/e2e/dashboard_e2e.py`), and from Slack button clicks with signed requests (`slack.test.ts`, G1 → G2 and a change request). A live Slack workspace has not been connected from here.
