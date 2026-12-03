@@ -14,3 +14,5 @@ export {
   type RunControlOptions,
   type RunStatus,
 } from './run-control.js';
+export { SlackIntegration, type SlackApi, type SlackOptions } from './slack/slack.js';
+export { gateBlocks, sprintSummaryBlocks } from './slack/blocks.js';
