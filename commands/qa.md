@@ -14,5 +14,5 @@ Arguments: `$ARGUMENTS` (the sprint number; defaults to the current sprint).
    - `API_CONTRACT.yaml`, the UI spec and Figma map, and `NFR.md`
    - the thresholds in `.forge/config.json`
    - `templates/qa-report.template.md`
-4. Check the result: `test-plan.md` and `qa-report.md` exist, every failure has a bug ticket, and `TRACEABILITY.json` is updated.
+4. Check the result: `test-plan.md` and `qa-report.md` exist, every failure has a bug ticket, and every test in `data.tests` names the requirements it verifies.
 5. Report the open P0 and P1 bugs. They must be fixed within the sprint before DEMO.

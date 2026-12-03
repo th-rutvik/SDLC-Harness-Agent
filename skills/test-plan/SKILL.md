@@ -31,6 +31,6 @@ metadata:
 
 - Each acceptance criterion maps to one or more test IDs. Anything left over goes in **Uncovered criteria** (QA flags these, and they block release if they are MVP).
 - Test data is synthetic, and created by tests or seed scripts.
-- Write traceability updates to `.forge/TRACEABILITY.json` (requirement → tests → result).
+- Report every test in the result `data.tests` as `{ id, result, requirements }`. The Orchestrator builds `.forge/TRACEABILITY.json` from these; do not edit it.
 
 **Bad:** "Test checkout flow end to end." There are no IDs, no criteria mapping, and no layer.

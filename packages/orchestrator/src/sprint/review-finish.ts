@@ -12,6 +12,7 @@ import {
 import { simpleGit } from 'simple-git';
 
 import { closeDeliveredChanges } from '../changes.js';
+import { QaTestsSchema, writeTraceability } from '../trace.js';
 import { delegate } from '../delegate.js';
 import { docs } from '../steps/paths.js';
 import { abs, next, sprintTickets, type SprintContext, type SprintStep } from './context.js';
@@ -163,7 +164,9 @@ export const qa: SprintStep = async (ctx) => {
     lighthousePerformance: num((d.lighthouse as Record<string, unknown> | undefined)?.performance),
     contractFailures: d.contract === undefined ? undefined : Number(d.contract !== 'pass'),
   });
+  ctx.run.tests = QaTestsSchema.parse(d.tests ?? []);
   await saveSprintRun(ctx.deps.project.root, ctx.run);
+  await writeTraceability(ctx.deps.project.root, ctx.deps.project.now());
   if ((num(d.openP0P1) ?? 0) > 0)
     return { event: { type: 'QA_BUGS_FOUND' }, summary: 'P0/P1 bugs found' };
   for (const t of (await sprintTickets(ctx)).filter((x) => x.status === 'in_qa')) {
@@ -195,6 +198,7 @@ export const demo: SprintStep = async (ctx) => {
     outputs: [join(dir, 'demo.md')],
     template: join(ctx.deps.project.pluginDir, 'templates', 'demo.template.md'),
   });
+  await writeTraceability(ctx.deps.project.root, ctx.deps.project.now());
   return next(`demo written (${String(media.length)} media file(s))`);
 };
 

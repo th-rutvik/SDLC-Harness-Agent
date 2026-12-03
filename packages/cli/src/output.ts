@@ -6,14 +6,16 @@ export function describeOutcome(outcome: RunOutcome): string {
     case 'awaiting_gate':
       return `Waiting for approval at ${outcome.gate}. Review the artifacts, then run "sprintforge approve" and "sprintforge resume".`;
     case 'change_requested':
-      return `Changes requested at ${outcome.gate}. Change requests arrive in build-plan Phase 7; edit the artifacts, then resume.`;
+      return `Changes requested at ${outcome.gate}. Describe the change with "sprintforge change", then resume.`;
     case 'reached_sprint':
-      return `Roadmap approved. Ready for sprint ${String(outcome.sprint)} (the sprint engine arrives in build-plan Phase 6).`;
+      return `Roadmap approved. Ready for sprint ${String(outcome.sprint)}. Run "sprintforge resume" to start it.`;
     case 'blocked':
       return `Blocked: ${outcome.reason}`;
     case 'budget_paused':
       return `Paused: the AI budget is used up ($${outcome.spentUsd.toFixed(2)}). Raise it with "sprintforge budget <usd>".`;
     case 'maintenance':
       return 'Released. The project is in maintenance.';
+    case 'paused':
+      return 'Paused. Run "sprintforge resume" to continue.';
   }
 }

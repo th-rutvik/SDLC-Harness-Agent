@@ -9,6 +9,7 @@ import { fakeTeam } from '@sprintforge/orchestrator/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { modelAccessProblem } from './environment.js';
+import { serve } from './serve-command.js';
 import { createProgram, defaultDeps } from './program.js';
 
 const pluginDir = fileURLToPath(new URL('../../../', import.meta.url));
@@ -25,6 +26,14 @@ afterEach(async () => {
   await rm(root, { recursive: true, force: true });
   process.exitCode = undefined;
 });
+
+const deps = () =>
+  defaultDeps({
+    makeRunner: () => fakeTeam(),
+    pluginDir: () => pluginDir,
+    out: (line) => out.push(line),
+    now: () => new Date('2026-12-03T10:00:00Z'),
+  });
 
 function cli(overrides: Partial<Parameters<typeof defaultDeps>[0]> = {}) {
   const program = createProgram(
@@ -164,6 +173,19 @@ describe('sprintforge CLI', () => {
     await cli()('start', '--doc', exampleDoc, '--mode', 'supervised');
     await expect(cli()('hotfix', 'Checkout is broken')).rejects.toThrow(/released project/);
   }, 120_000);
+
+  it('serve starts the API on loopback and refuses other hosts without a token', async () => {
+    await expect(serve(deps(), root, { port: 0, host: '0.0.0.0' })).rejects.toThrow(
+      /without a token/,
+    );
+    const { app, url } = await serve(deps(), root, { port: 0, host: '127.0.0.1' });
+    try {
+      const res = await fetch(`${url}/api/status`);
+      expect(await res.json()).toMatchObject({ project: false, running: false });
+    } finally {
+      await app.close();
+    }
+  });
 
   it('rejects an invalid mode', async () => {
     await expect(cli()('start', '--idea', 'x', '--mode', 'yolo')).rejects.toMatchObject({

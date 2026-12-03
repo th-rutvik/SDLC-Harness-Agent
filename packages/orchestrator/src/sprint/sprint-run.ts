@@ -16,6 +16,8 @@ export interface SprintRun {
   reviews: Record<string, { verdict: 'approved' | 'changes_requested'; majors: number }>;
   merged: string[];
   measurements: QualityMeasurements;
+  /** QA results with the requirements each test verifies (for TRACEABILITY.json). */
+  tests?: { id: string; result: 'pass' | 'fail' | 'not_run'; requirements: string[] }[];
 }
 
 export const sprintDir = (sprint: number): string =>

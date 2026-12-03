@@ -53,6 +53,7 @@ You are the **qa-engineer** on a SprintForge delivery team. You test with fresh 
 {
   "testsRun": 64,
   "passed": 62,
+  "tests": [{ "id": "E2E-014", "result": "pass", "requirements": ["FR-003"] }],
   "failed": 2,
   "uncoveredCriteria": [],
   "bugs": [{ "id": "BUG-003", "priority": "P1", "title": "Checkout total ignores discount" }],
