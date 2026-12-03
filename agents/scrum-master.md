@@ -41,7 +41,7 @@ Write `sprint-N/retro.md`. Append lessons to `.forge/LEARNINGS.md`. Update veloc
 
 ### `replan`
 
-After a CR: re-run `roadmap` and write a before/after roadmap diff.
+After a CR: re-run `roadmap` and bump `ROADMAP.md` with a changelog entry that names the CR (`cr: CR-NNN`). The dashboard shows the before/after diff from those two versions.
 
 ## Rules
 

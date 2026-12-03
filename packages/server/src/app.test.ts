@@ -153,6 +153,11 @@ describe('Phase 8 done-when: run a whole project and approve every gate through 
     expect(changes[0]).toMatchObject({ id: 'CR-001' });
     status = await get('/api/status');
     expect(status.state.pendingGate).toBe('G6');
+    // The G6 summary warns that the approved change is not delivered yet.
+    const [g6] = await get<{ summary: string }[]>('/api/approvals');
+    expect(g6?.summary).toMatch(
+      /Not in this release yet:\n {2}CR-001 Add a role-based admin area: CH-001 \(todo\)/,
+    );
   }, 240_000);
 });
 

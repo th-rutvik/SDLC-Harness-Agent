@@ -66,7 +66,7 @@ const parseUsd = (value: string): number => {
   return n;
 };
 
-function requireModelAccess(deps: CliDeps): void {
+export function requireModelAccess(deps: CliDeps): void {
   const problem = deps.checkModelAccess();
   if (problem) throw new Error(problem);
 }

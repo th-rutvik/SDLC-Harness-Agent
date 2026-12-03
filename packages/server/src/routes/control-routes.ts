@@ -163,6 +163,10 @@ export function controlRoutes(control: RunControl, stream: StreamOptions): Fasti
         .then((t) => JSON.parse(t) as unknown)
         .catch(() => null),
       stackPacks: await readdir(join(control.pluginDir, 'stack-packs')).catch(() => []),
+      agents: (await readdir(join(control.pluginDir, 'agents')).catch(() => []))
+        .filter((f) => f.endsWith('.md'))
+        .map((f) => f.slice(0, -3))
+        .toSorted((a, b) => a.localeCompare(b)),
     }));
     app.put(
       '/settings',

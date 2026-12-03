@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { forgePaths, GATE_STATE, type GateId } from '@sprintforge/core';
+import { ChangeStore, forgePaths, GATE_STATE, type GateId } from '@sprintforge/core';
 
 import type { Project } from './project.js';
 
@@ -47,6 +47,27 @@ async function sprintReviewLines(project: Project, sprint: number | null): Promi
   ];
 }
 
+/** G6: approved changes and tickets that this release would ship without. */
+async function releaseWarnings(project: Project): Promise<string[]> {
+  const open = (await project.tickets.list()).filter((t) => t.status !== 'done');
+  const changes = (await new ChangeStore(project.root).list()).filter(
+    (c) => c.status === 'approved',
+  );
+  if (open.length === 0 && changes.length === 0) return [];
+  const label = (t: { id: string; status: string }) => `${t.id} (${t.status})`;
+  const lines = ['', 'Not in this release yet:'];
+  for (const c of changes) {
+    const tickets = open.filter((t) => t.changeRequest === c.id).map(label);
+    lines.push(
+      `  ${c.id} ${c.title}: ${tickets.length > 0 ? tickets.join(', ') : 'no tickets yet'}`,
+    );
+  }
+  const other = open.filter((t) => !changes.some((c) => c.id === t.changeRequest));
+  if (other.length > 0) lines.push(`  Tickets: ${other.map(label).join(', ')}`);
+  lines.push('  Approving G6 releases without them; they stay open for the next release.');
+  return lines;
+}
+
 export async function gateSummary(
   project: Project,
   gate: GateId,
@@ -64,6 +85,7 @@ export async function gateSummary(
   ];
   if (gate === 'G4') lines.push('', `Tickets: ${String((await project.tickets.list()).length)}`);
   if (gate === 'G5') lines.push(...(await sprintReviewLines(project, sprint)));
+  if (gate === 'G6') lines.push(...(await releaseWarnings(project)));
   if (assumptions > 0)
     lines.push('', `Assumptions to check: ${String(assumptions)} (see ${forgePaths.assumptions})`);
   return lines.join('\n');
