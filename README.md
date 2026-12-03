@@ -2,7 +2,7 @@
 
 A multi-agent Agile delivery harness for Claude. You describe what you want to build, and an Orchestrator runs specialist agents the way a real team works: intake, PRD, architecture, backlog, sprints with review and QA, demo and release. Every artifact is versioned.
 
-> **Status: Phase 7 of 10 (done).** The Claude Code plugin works (16 agents, 17 `/forge:*` commands, 33 skills, templates, `react-vite` and `express` packs), and `@sprintforge/core` provides the schemas, state machine, versioned artifact store with baselines, ticket store, traceability, agent loader and logs. `@sprintforge/parsers` converts PDF, DOCX, XLSX, CSV, PPTX, images (offline OCR) and HTML into Markdown for the document-analyst. `@sprintforge/orchestrator` runs the agents through the Claude Agent SDK, and the `sprintforge` CLI (`start`, `resume`, `approve`, `status`, `mode`, `budget`, `parse`) takes a project from intake to an approved roadmap and then through sprints: worktrees per ticket, dev-test, independent review, squash-merge, QA, demo, retro, quality gates, tags and baselines. The dashboard arrives in a later phase. See `PROJECT_BRIEF.md` §21 for the build plan and `docs/DECISIONS.md` for decisions made so far.
+> **Status: Phase 8 of 10 (in progress: server and dashboard done, Slack next).** The Claude Code plugin works (16 agents, 17 `/forge:*` commands, 33 skills, templates, `react-vite` and `express` packs), and `@sprintforge/core` provides the schemas, state machine, versioned artifact store with baselines, ticket store, traceability, agent loader and logs. `@sprintforge/parsers` converts PDF, DOCX, XLSX, CSV, PPTX, images (offline OCR) and HTML into Markdown for the document-analyst. `@sprintforge/orchestrator` runs the agents through the Claude Agent SDK, and the `sprintforge` CLI (`start`, `resume`, `approve`, `status`, `mode`, `budget`, `parse`) takes a project from intake to an approved roadmap and then through sprints: worktrees per ticket, dev-test, independent review, squash-merge, QA, demo, retro, quality gates, tags and baselines, plus change requests, rollback, releases and hotfixes. `sprintforge serve` starts the API and a web dashboard where every gate can be approved; try it without an API key with `sprintforge serve --demo` in an empty folder. See `PROJECT_BRIEF.md` §21 for the build plan and `docs/DECISIONS.md` for decisions made so far.
 
 ## Use it in Claude Code
 
@@ -35,7 +35,7 @@ Then, inside Claude Code:
 
 - Node.js 24 or later (26 recommended, see `.nvmrc`)
 - pnpm 10 (`corepack enable`)
-- For the CLI, server and dashboard (later phases): an Anthropic API key in `ANTHROPIC_API_KEY`, or Amazon Bedrock or Google Vertex AI. A claude.ai login is not supported for these.
+- For the CLI, server and dashboard: an Anthropic API key in `ANTHROPIC_API_KEY`, or Amazon Bedrock or Google Vertex AI. A claude.ai login is not supported for these.
 
 ## Develop the harness
 

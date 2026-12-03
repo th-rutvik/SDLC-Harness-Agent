@@ -342,3 +342,14 @@ Proof: the deterministic Phase 7 done-when test runs "add a role-based admin are
 - `sprintforge serve` listens on 127.0.0.1:4317. It refuses any other host unless `SPRINTFORGE_SERVER_TOKEN` is set, and then every `/api` request needs `Authorization: Bearer <token>` (or `?token=` for the event stream).
 - `Orchestrator.requestPause()` stops a run after the current step (new `paused` outcome).
 - **Traceability is now computed in code** (`computeTraceability`): requirements from the PRD table (MoSCoW from its Priority column), plus any extra from `REQUIREMENTS_EXTRACT.json`; tickets from their `linkedRequirements`; tests from the qa-engineer's new `data.tests` (`{ id, result, requirements }`, latest sprint wins); demos from sprints with `demo.md`. It is written after the backlog, QA and demo steps. The scrum-master no longer writes `TRACEABILITY.json`.
+
+**D-053 Dashboard (Phase 8, part b).** `@sprintforge/dashboard` has the ten screens of §20.2 (wizard, pipeline, artifacts, board, sprints, change requests, traceability, approval inbox, settings, logs and cost), served by `sprintforge serve`.
+
+- React 19 + TanStack Router (D-007) + TanStack Query. Every query key starts with `forge`; the event stream (`useLiveUpdates`) invalidates them, batched to one refresh per 300 ms, so there is no polling.
+- **shadcn/ui:** the shadcn CLI copies components from its registry, which this workspace can't reach. A few shadcn-style primitives (Card, Button, Badge, Table) are written by hand with Tailwind 4. They can be swapped for generated shadcn components later without changing the screens.
+- **Swagger/Redoc:** not bundled (Swagger UI is heavy and pulls in its own styles). The API contract is shown as an endpoint table parsed with `yaml`, plus the raw YAML.
+- Markdown via `react-markdown` + `remark-gfm` (raw HTML is not rendered); Mermaid is loaded only when a diagram appears, with `securityLevel: 'strict'`. Version diffs are side-by-side with `diff`. Charts are small hand-written SVGs that follow the dataviz guidance: one series per chart, a hairline grid, hover tooltips and a table view. Cost by agent uses ranked horizontal bars so long agent names stay readable.
+- Velocity counts a ticket once it reached `done`, even if a later CR marked it `stale`.
+- The G6 summary now lists approved CRs and tickets that the release would ship without.
+- `sprintforge serve --demo` runs the scripted team (no model calls, dev-test commands skipped) so the dashboard can be tried without an API key. `scripts/e2e/dashboard_e2e.py` (Python Playwright) drives it: wizard → every gate approved from the inbox → a change requested at G6 → all ten screens, failing on any console error or failed request. It passed locally with Chrome; it is not in CI yet.
+- Fix: `@sprintforge/server` had the orchestrator in devDependencies (from Phase 8a), so tsup bundled it and its CommonJS parsers, and `sprintforge serve` crashed at start. It is a dependency again.

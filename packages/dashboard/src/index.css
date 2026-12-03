@@ -1,1 +1,51 @@
 @import 'tailwindcss';
+
+/* Rendered Markdown (artifacts, sprint docs, impact analyses). */
+.markdown {
+  @apply text-sm leading-6 text-slate-800;
+}
+.markdown h1 {
+  @apply mb-3 mt-2 text-xl font-semibold;
+}
+.markdown h2 {
+  @apply mb-2 mt-6 text-lg font-semibold;
+}
+.markdown h3 {
+  @apply mb-2 mt-4 font-semibold;
+}
+.markdown p,
+.markdown ul,
+.markdown ol {
+  @apply mb-3;
+}
+.markdown ul {
+  @apply list-disc pl-6;
+}
+.markdown ol {
+  @apply list-decimal pl-6;
+}
+.markdown a {
+  @apply underline;
+}
+.markdown code {
+  @apply rounded bg-slate-100 px-1 font-mono text-xs;
+}
+.markdown pre {
+  @apply mb-3 overflow-x-auto rounded bg-slate-100 p-3;
+}
+.markdown pre code {
+  @apply bg-transparent p-0;
+}
+.markdown table {
+  @apply mb-3 w-full border-collapse text-left;
+}
+.markdown th,
+.markdown td {
+  @apply border border-slate-200 px-2 py-1 align-top;
+}
+.markdown th {
+  @apply bg-slate-50 font-medium;
+}
+.markdown blockquote {
+  @apply mb-3 border-l-4 border-slate-200 pl-3 text-slate-600;
+}

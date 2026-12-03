@@ -25,13 +25,13 @@
     "@fastify/static": "^11.0.0",
     "@fastify/swagger": "^9.9.5",
     "@sprintforge/core": "workspace:*",
+    "@sprintforge/orchestrator": "workspace:*",
     "fastify": "^5.12.8",
     "fastify-type-provider-zod": "^7.0.0",
     "simple-git": "^4.1.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@sprintforge/orchestrator": "workspace:*",
     "openapi-types": "^12.1.3"
   }
 }

@@ -10,6 +10,7 @@ import {
 
 import { delegate, type DelegateDeps } from './delegate.js';
 import { docs } from './steps/paths.js';
+import { writeTraceability } from './trace.js';
 
 export type ChangeDecision = 'approve_now' | 'approve_later' | 'reject' | 'pause';
 
@@ -136,10 +137,11 @@ export async function applyChange(
   await delegate(deps, {
     agent: 'scrum-master',
     mode: 'replan',
-    task: `Re-plan the roadmap after ${cr}; write a before/after roadmap diff.`,
+    task: `Re-plan the roadmap after ${cr} (bump ROADMAP.md with cr: ${cr}, so the dashboard can show before/after).`,
     inputs: [docs.roadmap, `${forgePaths.tickets}/`, crPath(cr)],
-    outputs: [docs.roadmap, forgePaths.traceability],
+    outputs: [docs.roadmap],
   });
+  await writeTraceability(deps.project.root, deps.project.now());
   return stale;
 }
 

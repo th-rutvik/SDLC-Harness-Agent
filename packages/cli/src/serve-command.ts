@@ -1,10 +1,11 @@
 import { join } from 'node:path';
 
+import { fakeTeam } from '@sprintforge/orchestrator/testing';
 import { buildServer, RunControl } from '@sprintforge/server';
 import type { Command } from 'commander';
 import type { FastifyInstance } from 'fastify';
 
-import type { CliDeps } from './program.js';
+import { requireModelAccess, type CliDeps } from './program.js';
 
 const LOOPBACK = new Set(['127.0.0.1', '::1', 'localhost']);
 
@@ -12,6 +13,8 @@ export interface ServeOptions {
   port: number;
   host: string;
   token?: string;
+  /** A scripted team that writes sample artifacts and code without calling a model. */
+  demo?: boolean;
 }
 
 /** Starts the API and dashboard for the project in `root`. Returns the server (tests close it). */
@@ -25,7 +28,14 @@ export async function serve(
       `Refusing to listen on ${opts.host} without a token. Set SPRINTFORGE_SERVER_TOKEN, or use --host 127.0.0.1.`,
     );
   const pluginDir = deps.pluginDir();
-  const control = new RunControl({ root, pluginDir, makeRunner: deps.makeRunner, now: deps.now });
+  const control = new RunControl({
+    root,
+    pluginDir,
+    makeRunner: opts.demo ? () => fakeTeam() : deps.makeRunner,
+    now: deps.now,
+    // Demo mode skips real lint/test/build commands: the scripted code is not a real app.
+    ...(opts.demo ? { commandRunner: () => Promise.resolve({ code: 0, output: 'demo' }) } : {}),
+  });
   await control.load();
   const app = await buildServer({
     control,
@@ -42,10 +52,14 @@ export function addServeCommand(program: Command, deps: CliDeps, root: () => str
     .description('Start the dashboard and API for this project (gates wait for a person).')
     .option('--port <n>', 'port', (v) => Number(v), 4317)
     .option('--host <host>', 'interface to listen on', '127.0.0.1')
-    .action(async (opts: { port: number; host: string }) => {
+    .option('--demo', 'scripted team, no model calls (try the dashboard in an empty folder)')
+    .action(async (opts: { port: number; host: string; demo?: boolean }) => {
+      if (!opts.demo) requireModelAccess(deps);
       const token = process.env.SPRINTFORGE_SERVER_TOKEN;
       const { url, control } = await serve(deps, root(), { ...opts, ...(token ? { token } : {}) });
-      deps.out(`SprintForge dashboard: ${url}`);
+      deps.out(
+        `SprintForge dashboard: ${url}${opts.demo ? ' (demo: scripted team, no model calls)' : ''}`,
+      );
       deps.out(`API: ${url}/api (OpenAPI at ${url}/api/openapi.json)`);
       if (!control.status().project) deps.out('No project here yet: start one from the dashboard.');
     });
